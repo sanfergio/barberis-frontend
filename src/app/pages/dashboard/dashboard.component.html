@@ -1,0 +1,170 @@
+<main class="pagina">
+  <h1>Painel do barbeiro</h1>
+
+  @if (!barbearia && !carregando) {
+    <form (ngSubmit)="criarBarbearia()">
+      <h2>Cadastre sua barbearia</h2>
+      <label>
+        Nome
+        <input name="nome" [(ngModel)]="nova.nome" required />
+      </label>
+      <label>
+        Nickname (&#64;)
+        <input name="nickname" placeholder="@barbeariacentral" [(ngModel)]="nova.nickname" required />
+      </label>
+      <label>
+        Endereço
+        <input name="endereco" [(ngModel)]="nova.endereco" required />
+      </label>
+      <label>
+        Latitude
+        <input name="latitude" type="number" step="any" [(ngModel)]="nova.latitude" required />
+      </label>
+      <label>
+        Longitude
+        <input name="longitude" type="number" step="any" [(ngModel)]="nova.longitude" required />
+      </label>
+      <button type="submit" [disabled]="carregando">Criar barbearia</button>
+    </form>
+  }
+
+  @if (barbearia && detalhe) {
+    <h2>{{ detalhe.nome }}</h2>
+    <p>{{ detalhe.endereco }}</p>
+    <p><a [routerLink]="['/barbearias', detalhe.nickname]">Ver página pública</a></p>
+
+    <section>
+      <h2>Perfil da barbearia</h2>
+      <form (ngSubmit)="salvarPerfil()">
+        <label>
+          Nickname (&#64;)
+          <input name="perfilNickname" placeholder="@barbeariacentral" [(ngModel)]="perfil.nickname" required />
+        </label>
+        <label>
+          Descrição
+          <textarea name="descricao" rows="3" [(ngModel)]="perfil.descricao" required></textarea>
+        </label>
+        <label>
+          Endereço
+          <input name="perfilEndereco" [(ngModel)]="perfil.endereco" required />
+        </label>
+        <label>
+          Abertura (HH:mm)
+          <input name="horaAbertura" placeholder="09:00" [(ngModel)]="perfil.horaAbertura" required />
+        </label>
+        <label>
+          Fechamento (HH:mm)
+          <input name="horaFechamento" placeholder="19:00" [(ngModel)]="perfil.horaFechamento" required />
+        </label>
+        <button type="submit">Salvar perfil</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Fotos</h2>
+      <ul>
+        @for (imagem of detalhe.imagens; track imagem) {
+          <li>{{ imagem }}</li>
+        } @empty {
+          <li>Nenhuma foto cadastrada.</li>
+        }
+      </ul>
+      <form (ngSubmit)="adicionarImagem()">
+        <label>
+          URL da foto
+          <input name="novaImagem" type="url" [(ngModel)]="novaImagem" required />
+        </label>
+        <button type="submit">Adicionar foto</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Barbeiros</h2>
+      <ul>
+        @for (barbeiro of detalhe.barbeiros; track barbeiro.id) {
+          <li>{{ barbeiro.nome }}</li>
+        }
+      </ul>
+      <form (ngSubmit)="adicionarBarbeiro()">
+        <label>
+          Nome do barbeiro
+          <input name="novoBarbeiro" [(ngModel)]="novoBarbeiro" required />
+        </label>
+        <button type="submit">Adicionar barbeiro</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Serviços e pacotes</h2>
+      <ul>
+        @for (servico of detalhe.servicos; track servico.id) {
+          <li>{{ servico.nome }}@if (servico.ehPacote) { (pacote) } · {{ servico.duracaoMinutos }} min · R$ {{ servico.preco }}</li>
+        }
+      </ul>
+      <form (ngSubmit)="adicionarServico()">
+        <label>
+          Nome
+          <input name="servicoNome" [(ngModel)]="novoServico.nome" required />
+        </label>
+        <label>
+          Duração (min)
+          <input name="servicoDuracao" type="number" min="5" [(ngModel)]="novoServico.duracaoMinutos" required />
+        </label>
+        <label>
+          Preço (informativo)
+          <input name="servicoPreco" type="number" min="0" [(ngModel)]="novoServico.preco" required />
+        </label>
+        <label>
+          <input name="servicoEhPacote" type="checkbox" [(ngModel)]="novoServico.ehPacote" />
+          É um pacote (combo de serviços)
+        </label>
+        @if (novoServico.ehPacote) {
+          <label>
+            Serviços incluídos (Ctrl + clique para selecionar vários)
+            <select name="servicoItens" multiple [(ngModel)]="novoServico.servicoIds" required>
+              @for (servico of detalhe.servicos; track servico.id) {
+                @if (!servico.ehPacote) {
+                  <option [ngValue]="servico.id">{{ servico.nome }}</option>
+                }
+              }
+            </select>
+          </label>
+        }
+        <button type="submit">Adicionar</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Agenda</h2>
+      <label>
+        Barbeiro
+        <select name="profissional" [(ngModel)]="profissionalId">
+          <option [ngValue]="null" disabled>Selecione</option>
+          @for (barbeiro of detalhe.barbeiros; track barbeiro.id) {
+            <option [ngValue]="barbeiro.id">{{ barbeiro.nome }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Data
+        <input type="date" name="data" [(ngModel)]="data" />
+      </label>
+      <button type="button" (click)="consultarAgenda()">Consultar</button>
+
+      <ul>
+        @for (agendamento of agendamentos; track agendamento.id) {
+          <li>{{ agendamento.dataHoraInicio.slice(11, 16) }} · {{ agendamento.clienteNome }} · {{ nomesServicos(agendamento) }} · R$ {{ agendamento.total }} · {{ agendamento.status }}</li>
+        } @empty {
+          <li>Nenhum agendamento nesta data.</li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (carregando) {
+    <p>Carregando...</p>
+  }
+  @if (mensagem) {
+    <p class="aviso" role="alert">{{ mensagem }}</p>
+  }
+</main>

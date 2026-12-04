@@ -1,0 +1,28 @@
+<main class="cartao">
+  <img class="logo-acesso" src="assets/logo-barberis.png" alt="Barberis" />
+  <h1>Entrar na sua conta</h1>
+  <p class="subtitulo">Acesse para agendar com barbeiros locais.</p>
+
+  <form (ngSubmit)="enviar()">
+    <label>
+      E-mail
+      <input name="email" type="email" placeholder="exemplo@email.com" [(ngModel)]="email" required />
+    </label>
+    <label>
+      Senha
+      <span class="campo-senha">
+        <input name="senha" [type]="mostrarSenha ? 'text' : 'password'" [(ngModel)]="senha" required minlength="6" />
+        <button type="button" class="alternar-senha" (click)="mostrarSenha = !mostrarSenha" [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'">
+          {{ mostrarSenha ? 'Ocultar' : 'Mostrar' }}
+        </button>
+      </span>
+    </label>
+    <button type="submit" class="enviar" [disabled]="carregando">Entrar</button>
+  </form>
+
+  @if (mensagem) {
+    <p class="aviso" role="alert">{{ mensagem }}</p>
+  }
+
+  <p class="rodape">Não tem conta? <a routerLink="/cliente/cadastro">Criar conta</a></p>
+</main>

@@ -1,0 +1,87 @@
+<app-header></app-header>
+
+<main class="pagina largo">
+  <div class="topo-busca">
+    <h1>Encontre sua barbearia</h1>
+    <div class="busca">
+      <input type="search" name="termo" placeholder="Buscar por nome ou endereço" [(ngModel)]="termo" />
+      <button type="button" class="chip" (click)="filtroAberto = !filtroAberto">Filtros</button>
+      <button type="button" class="chip" (click)="localizar()">{{ latitude !== null ? 'Sua localização' : 'Localização
+        desativada' }}</button>
+    </div>
+    @if (filtroAberto) {
+    <div class="filtros">
+      <label>
+        Raio (km)
+        <input type="number" name="raioKm" min="1" [(ngModel)]="raioKm" (ngModelChange)="buscar()" />
+      </label>
+    </div>
+    }
+  </div>
+
+  @if (carregando) {
+  <p>Carregando...</p>
+  }
+  @if (mensagem) {
+  <p class="aviso" role="alert">{{ mensagem }}</p>
+  }
+
+  <ul class="grade-barbearias">
+    @for (barbearia of barbeariasFiltradas; track barbearia.id) {
+    <li>
+      <a class="card" [routerLink]="['/barbearias', barbearia.nickname]">
+        <span class="capa">{{ barbearia.nome.charAt(0) }}</span>
+        <span class="card-corpo">
+          <strong>{{ barbearia.nome }}</strong>
+          <span>&#64;{{ barbearia.nickname }}</span>
+          <span>{{ barbearia.endereco }}</span>
+          <span>{{ barbearia.quantidadeBarbeiros }} barbeiro(s)</span>
+          @if (barbearia.distanciaKm !== null) {
+          <span class="distancia">{{ barbearia.distanciaKm.toFixed(1) }} km de você</span>
+          }
+        </span>
+      </a>
+    </li>
+    } @empty {
+    @if (!carregando) {
+    <p>Nenhuma barbearia encontrada neste raio.</p>
+    }
+    }
+  </ul>
+
+  @if (clienteLogado) {
+  <section id="meus-agendamentos">
+    <h2>Meus agendamentos</h2>
+    @for (agendamento of meusAgendamentos; track agendamento.id) {
+    <div class="agendamento">
+      <span>{{ nomesServicos(agendamento) }} com {{ agendamento.profissionalNome }} em {{
+        agendamento.dataHoraInicio.slice(0, 10) }} às {{ hora(agendamento.dataHoraInicio) }}</span>
+      <button type="button" (click)="iniciarRemarcacao(agendamento)">Remarcar</button>
+      <button type="button" (click)="cancelarAgendamento(agendamento)">Cancelar</button>
+    </div>
+    } @empty {
+    <p>Nenhum agendamento futuro.</p>
+    }
+  </section>
+
+  @if (remarcando) {
+  <section>
+    <h2>Remarcar {{ nomesServicos(remarcando) }}</h2>
+    <label>
+      Nova data
+      <input type="date" name="dataRemarcacao" [(ngModel)]="data" (ngModelChange)="carregarHorarios()" />
+    </label>
+    <div class="horarios">
+      @for (horario of horarios; track horario) {
+      <button type="button" [class.ativo]="horario === horarioSelecionado" (click)="selecionarHorario(horario)">
+        {{ hora(horario) }}
+      </button>
+      }
+    </div>
+    <button type="button" [disabled]="carregando || !horarioSelecionado" (click)="confirmarRemarcacao()">Confirmar
+      remarcação</button>
+    <button type="button" (click)="cancelarRemarcacao()">Desistir</button>
+  </section>
+  }
+  }
+</main>

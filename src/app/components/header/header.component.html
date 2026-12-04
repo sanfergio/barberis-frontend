@@ -1,0 +1,22 @@
+<nav>
+  <a routerLink="/" class="marca">
+    <img src="assets/logo-barberis.png" alt="Barberis" />
+  </a>
+  <button type="button" class="menu-toggle" aria-label="Abrir menu" [attr.aria-expanded]="menuAberto" (click)="menuAberto = !menuAberto">&#9776;</button>
+  <div class="links" [class.aberto]="menuAberto" (click)="menuAberto = false">
+    <a routerLink="/explorar">Explorar</a>
+    @if (auth.sessao(); as sessao) {
+      @if (sessao.papel === 'Barbeiro') {
+        <a routerLink="/painel">Painel</a>
+      } @else {
+        <a routerLink="/explorar" fragment="meus-agendamentos">Meus agendamentos</a>
+      }
+      <span>{{ sessao.nome }}</span>
+      <button type="button" (click)="sair()">Sair</button>
+    } @else {
+      <a class="router-link" routerLink="/cliente/entrar">Entrar</a>
+      <a class="router-link" routerLink="/cliente/cadastro">Criar conta</a>
+      <a class="router-link" routerLink="/barbeiro/entrar">Área do barbeiro</a>
+    }
+  </div>
+</nav>

@@ -1,0 +1,78 @@
+.topo-busca {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 15%;
+}
+
+.busca,
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.busca input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.grade-barbearias {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--branco);
+  color: var(--cinza);
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--dourado);
+}
+
+.capa {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--azul-escuro);
+  color: var(--dourado);
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 2.5rem;
+}
+
+.card-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+}
+
+.card-corpo strong {
+  color: var(--azul-escuro);
+}
+
+.distancia {
+  font-weight: 600;
+  color: var(--azul-escuro);
+}
+
+.agendamento {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

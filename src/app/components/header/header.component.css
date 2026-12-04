@@ -1,0 +1,84 @@
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40%;
+  flex-wrap: wrap;
+  background: var(--branco);
+  height: 7%;
+  position: fixed;
+  width: 80vw;
+  z-index: 1000;
+  left: 5%;
+  top: 2%;
+  padding: 0 1rem;
+  border-radius: 50px;
+  box-shadow: 0 4px 6px var(--azul-escuro);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+nav a {
+  color: var(--cinza);
+  text-decoration: none;
+  font-weight: 300;
+}
+
+nav .marca img {
+  height: 40px;
+  display: block;
+}
+
+nav a:hover {
+  color: var(--dourado);
+}
+
+nav span {
+  color: var(--azul-escuro);
+  font-weight: 600;
+}
+
+nav .menu-toggle {
+  display: none;
+  background: transparent;
+  color: var(--azul-escuro);
+  font-size: 1.75rem;
+  padding: 0.25rem 0.5rem;
+}
+
+@media (max-width: 767px) {
+  nav .menu-toggle {
+    display: block;
+  }
+
+  nav .links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  nav .links.aberto {
+    padding: 0.5rem 0.5rem;
+    display: flex;
+    position: fixed;
+    background: var(--branco);
+    top: 11%;
+    width: 85%;
+    z-index: 1000;
+    left: 5%;
+    box-shadow: 0 4px 6px var(--azul-escuro);
+    border-radius: 0.5rem;
+  }
+
+  nav .router-link {
+    display: block;
+    padding: 0.5rem 0;
+    width: 100%;
+  }
+}

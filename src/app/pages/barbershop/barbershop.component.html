@@ -1,0 +1,127 @@
+
+<app-header></app-header>
+<main class="pagina largo">
+  @if (barbearia) {
+    <div class="detalhe">
+      <div class="conteudo">
+        <h1>{{ barbearia.nome }}</h1>
+        <p>&#64;{{ barbearia.nickname }}</p>
+        <p>{{ barbearia.endereco }}</p>
+        <p>{{ barbearia.descricao }}</p>
+        <p><strong>Funcionamento:</strong> {{ barbearia.horaAbertura }} às {{ barbearia.horaFechamento }}</p>
+
+        <div class="galeria">
+          @for (imagem of barbearia.imagens; track imagem) {
+            <img [src]="imagem" [alt]="'Foto de ' + barbearia.nome" />
+          } @empty {
+            <div class="sem-imagem" aria-hidden="true">{{ inicial }}</div>
+          }
+        </div>
+
+        @if (confirmado) {
+          <p class="sucesso" role="status">{{ mensagem }}</p>
+          <a routerLink="/explorar">Buscar outras barbearias</a>
+        } @else {
+          <h2>Barbeiro</h2>
+          <div class="chips">
+            @for (profissional of barbeirosAtivos; track profissional.id) {
+              <button type="button" class="chip" [class.ativo]="profissional.id === profissionalId" (click)="escolherProfissional(profissional.id)">
+                {{ profissional.nome }}
+              </button>
+            }
+          </div>
+
+          <h2>Serviços</h2>
+          <div class="chips">
+            @for (servico of servicosAtivos; track servico.id) {
+              <button type="button" class="chip" [class.ativo]="servicoIds.includes(servico.id)" (click)="alternarServico(servico.id)">
+                {{ servico.nome }}@if (servico.ehPacote) { · Pacote } · {{ servico.duracaoMinutos }} min · R$ {{ servico.preco.toFixed(2).replace('.', ',') }}
+              </button>
+            }
+          </div>
+
+          <h2>Data</h2>
+          <div class="seletor-dias">
+            <button type="button" class="chip seta" [disabled]="deslocamento === 0" (click)="mudarPeriodo(-3)" aria-label="Dias anteriores">&lsaquo;</button>
+            @for (dia of dias; track dia) {
+              <button type="button" class="chip" [class.ativo]="dia === data" (click)="escolherDia(dia)">{{ rotuloDia(dia) }}</button>
+            }
+            <button type="button" class="chip seta" (click)="mudarPeriodo(3)" aria-label="Próximos dias">&rsaquo;</button>
+          </div>
+
+          <h2>Horários</h2>
+          @if (profissionalId === null || servicoIds.length === 0) {
+            <p>Escolha barbeiro e serviço para ver os horários.</p>
+          } @else if (horarios.length > 0) {
+            <div class="horarios">
+              @for (horario of horarios; track horario) {
+                <button type="button" [class.ativo]="horario === horarioSelecionado" (click)="selecionarHorario(horario)">
+                  {{ hora(horario) }}
+                </button>
+              }
+            </div>
+          }
+        }
+
+        @if (carregando) {
+          <p>Carregando...</p>
+        }
+        @if (mensagem && !confirmado) {
+          <p class="aviso" role="alert">{{ mensagem }}</p>
+        }
+      </div>
+
+      @if (!confirmado) {
+        <aside class="resumo">
+          <h2>Resumo</h2>
+          <p>{{ barbearia.nome }}</p>
+          @if (servicosSelecionados.length > 0) {
+            <ul class="carrinho">
+              @for (servico of servicosSelecionados; track servico.id) {
+                <li>{{ servico.nome }} · R$ {{ servico.preco.toFixed(2).replace('.', ',') }}</li>
+              }
+            </ul>
+            <p>Duração total: {{ duracaoTotal }} min</p>
+          }
+          @if (profissionalSelecionado) {
+            <p>Com {{ profissionalSelecionado.nome }}</p>
+          }
+          @if (horarioSelecionado) {
+            <p>{{ data }} às {{ hora(horarioSelecionado) }}</p>
+          }
+          <p class="total">
+            <span>Total</span>
+            <strong>R$ {{ valorTotal.toFixed(2).replace('.', ',') }}</strong>
+          </p>
+
+          @if (horarioSelecionado && clienteLogado) {
+            <button type="button" [disabled]="carregando" (click)="confirmar()">Confirmar agendamento</button>
+          }
+
+          @if (horarioSelecionado && !clienteLogado && !entrandoNoCheckout) {
+            <button type="button" (click)="confirmar()">Continuar</button>
+          }
+
+          @if (entrandoNoCheckout && !clienteLogado) {
+            <div class="checkout-auth">
+              <h3>Finalize seu agendamento</h3>
+              <div class="chips">
+                <button type="button" class="chip" [class.ativo]="!modoCadastroCheckout" (click)="modoCadastroCheckout = false">Já tenho conta</button>
+                <button type="button" class="chip" [class.ativo]="modoCadastroCheckout" (click)="modoCadastroCheckout = true">Criar conta</button>
+              </div>
+              <form (ngSubmit)="enviarAutenticacao()">
+                @if (modoCadastroCheckout) {
+                  <label>Nome <input name="nome" [(ngModel)]="nomeCheckout" required /></label>
+                  <label>Telefone <input name="telefone" [(ngModel)]="telefoneCheckout" required /></label>
+                }
+                <label>E-mail <input name="email" type="email" [(ngModel)]="emailCheckout" required /></label>
+                <label>Senha <input name="senha" type="password" [(ngModel)]="senhaCheckout" required /></label>
+                <button type="submit" [disabled]="carregando">{{ modoCadastroCheckout ? 'Criar conta e agendar' : 'Entrar e agendar' }}</button>
+              </form>
+            </div>
+          }
+        </aside>
+      }
+    </div>
+  }
+</main>

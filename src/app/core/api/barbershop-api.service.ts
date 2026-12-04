@@ -1,0 +1,96 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { timeout } from 'rxjs';
+import {
+  Agendamento,
+  AgendamentoRequest,
+  Barbearia,
+  BarbeariaDetalhe,
+  BarbeariaPerfilRequest,
+  BarbeariaRequest,
+  BarbeariaResumo,
+  CancelarAgendamentoRequest,
+  ImagemRequest,
+  Profissional,
+  ProfissionalRequest,
+  RemarcarAgendamentoRequest,
+  Servico,
+  ServicoRequest
+} from '../models/models';
+
+const TEMPO_LIMITE_MS = 3000;
+
+@Injectable({ providedIn: 'root' })
+export class BarbershopApiService {
+  private readonly http = inject(HttpClient);
+
+  buscarBarbearias(latitude: number | null, longitude: number | null, raioKm: number) {
+    let params = new HttpParams().set('raioKm', raioKm);
+    if (latitude !== null && longitude !== null) {
+      params = params.set('latitude', latitude).set('longitude', longitude);
+    }
+    return this.http.get<BarbeariaResumo[]>('/api/barbearias', { params }).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  detalhar(id: number) {
+    return this.http.get<BarbeariaDetalhe>(`/api/barbearias/${id}`).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  detalharPorNickname(nickname: string) {
+    return this.http.get<BarbeariaDetalhe>(`/api/barbearias/apelido/${nickname}`).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  minhasBarbearias() {
+    return this.http.get<Barbearia[]>('/api/barbearias/minhas').pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  criarBarbearia(request: BarbeariaRequest) {
+    return this.http.post<Barbearia>('/api/barbearias', request).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  adicionarProfissional(barbeariaId: number, request: ProfissionalRequest) {
+    return this.http.post<Profissional>(`/api/barbearias/${barbeariaId}/profissionais`, request).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  criarServico(barbeariaId: number, request: ServicoRequest) {
+    return this.http.post<Servico>(`/api/barbearias/${barbeariaId}/servicos`, request).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  atualizarPerfil(barbeariaId: number, request: BarbeariaPerfilRequest) {
+    return this.http.put<void>(`/api/barbearias/${barbeariaId}`, request).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  adicionarImagem(barbeariaId: number, request: ImagemRequest) {
+    return this.http.post<void>(`/api/barbearias/${barbeariaId}/imagens`, request).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  horariosDisponiveis(profissionalId: number, data: string, servicoIds: number[]) {
+    let params = new HttpParams().set('profissionalId', profissionalId).set('data', data);
+    for (const servicoId of servicoIds) {
+      params = params.append('servicoIds', servicoId);
+    }
+    return this.http.get<string[]>('/api/horarios-disponiveis', { params }).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  criarAgendamento(request: AgendamentoRequest) {
+    return this.http.post<Agendamento>('/api/agendamentos', request).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  meusAgendamentos() {
+    return this.http.get<Agendamento[]>('/api/agendamentos').pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  cancelarAgendamento(id: number, telefone: string) {
+    const corpo: CancelarAgendamentoRequest = { clienteTelefone: telefone };
+    return this.http.post<Agendamento>(`/api/agendamentos/${id}/cancelar`, corpo).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  remarcarAgendamento(id: number, request: RemarcarAgendamentoRequest) {
+    return this.http.post<Agendamento>(`/api/agendamentos/${id}/remarcar`, request).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  agenda(profissionalId: number, data: string) {
+    const params = new HttpParams().set('profissionalId', profissionalId).set('data', data);
+    return this.http.get<Agendamento[]>('/api/agenda', { params }).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+}

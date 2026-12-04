@@ -1,0 +1,36 @@
+<main class="cartao">
+  <img class="logo-acesso" src="assets/logo-barberis.png" alt="Barberis" />
+  <h1>Criar sua conta</h1>
+  <p class="subtitulo">Cadastre-se para finalizar seus agendamentos.</p>
+
+  <form (ngSubmit)="enviar()">
+    <label>
+      Nome
+      <input name="nome" [(ngModel)]="nome" required maxlength="80" />
+    </label>
+    <label>
+      Telefone
+      <input name="telefone" [(ngModel)]="telefone" required />
+    </label>
+    <label>
+      E-mail
+      <input name="email" type="email" placeholder="exemplo@email.com" [(ngModel)]="email" required />
+    </label>
+    <label>
+      Senha
+      <span class="campo-senha">
+        <input name="senha" [type]="mostrarSenha ? 'text' : 'password'" [(ngModel)]="senha" required minlength="6" />
+        <button type="button" class="alternar-senha" (click)="mostrarSenha = !mostrarSenha" [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'">
+          {{ mostrarSenha ? 'Ocultar' : 'Mostrar' }}
+        </button>
+      </span>
+    </label>
+    <button type="submit" class="enviar" [disabled]="carregando">Cadastrar</button>
+  </form>
+
+  @if (mensagem) {
+    <p class="aviso" role="alert">{{ mensagem }}</p>
+  }
+
+  <p class="rodape">Já tem conta? <a routerLink="/cliente/entrar">Entrar</a></p>
+</main>
