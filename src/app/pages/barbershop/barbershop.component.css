@@ -3,13 +3,18 @@
   grid-template-columns: 1fr;
   gap: 2rem;
   align-items: start;
-  margin-top: 15%;
 }
 
 .conteudo {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.conteudo h1,
+.conteudo h2,
+.conteudo p {
+  margin: 0;
 }
 
 .resumo {

@@ -94,12 +94,8 @@
             <strong>R$ {{ valorTotal.toFixed(2).replace('.', ',') }}</strong>
           </p>
 
-          @if (horarioSelecionado && clienteLogado) {
-            <button type="button" [disabled]="carregando" (click)="confirmar()">Confirmar agendamento</button>
-          }
-
-          @if (horarioSelecionado && !clienteLogado && !entrandoNoCheckout) {
-            <button type="button" (click)="confirmar()">Continuar</button>
+          @if (!entrandoNoCheckout || clienteLogado) {
+            <button type="button" [disabled]="!podeAgendar || carregando" (click)="confirmar()">Agendar</button>
           }
 
           @if (entrandoNoCheckout && !clienteLogado) {

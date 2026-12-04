@@ -68,6 +68,10 @@ export class BarbershopComponent implements OnInit {
     return this.barbeirosAtivos.find(b => b.id === this.profissionalId) ?? null;
   }
 
+  get podeAgendar(): boolean {
+    return this.profissionalId !== null && this.servicoIds.length > 0 && this.horarioSelecionado !== null;
+  }
+
   get servicosSelecionados() {
     return this.servicosAtivos.filter(s => this.servicoIds.includes(s.id));
   }
