@@ -1,10 +1,10 @@
 # Barberis - Frontend
 
-Aplicação Angular 17 (componentes standalone) que consome a API REST do backend.
+Aplicação Angular 22 (componentes standalone) que consome a API REST do backend.
 
 ## Pré-requisitos
 
-- [Node.js 20 LTS](https://nodejs.org/) (inclui o npm; a imagem Docker usa `node:20-alpine`)
+- [Node.js 24 LTS](https://nodejs.org/) (o Angular 22 exige Node 22.22+, 24.15+ ou 26+; inclui o npm; a imagem Docker usa `node:24-alpine`)
 - Git
 - Backend em execução (veja o [README do backend](https://github.com/sanfergio/barberis-backend#readme))
 - Google Chrome, apenas para rodar os testes unitários

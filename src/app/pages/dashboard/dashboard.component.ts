@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BarbershopApiService } from '../../core/api/barbershop-api.service';
@@ -8,6 +8,7 @@ import { Agendamento, Barbearia, BarbeariaDetalhe, BarbeariaPerfilRequest, Servi
     selector: 'app-dashboard',
     imports: [FormsModule, RouterLink],
     templateUrl: './dashboard.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent implements OnInit {

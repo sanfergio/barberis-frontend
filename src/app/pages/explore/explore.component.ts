@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { HeaderComponent } from '../../components/header/header.component'; 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -11,6 +11,7 @@ import { Agendamento, BarbeariaResumo } from '../../core/models/models';
     selector: 'app-explore',
     imports: [FormsModule, RouterLink, HeaderComponent],
     templateUrl: './explore.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './explore.component.css'
 })
 export class ExploreComponent implements OnInit {
