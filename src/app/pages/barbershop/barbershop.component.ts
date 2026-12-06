@@ -8,11 +8,10 @@ import { BarbershopApiService } from '../../core/api/barbershop-api.service';
 import { BarbeariaDetalhe } from '../../core/models/models';
 
 @Component({
-  selector: 'app-barbershop',
-  standalone: true,
-  imports: [FormsModule, RouterLink, HeaderComponent],
-  templateUrl: './barbershop.component.html',
-  styleUrl: './barbershop.component.css'
+    selector: 'app-barbershop',
+    imports: [FormsModule, RouterLink, HeaderComponent],
+    templateUrl: './barbershop.component.html',
+    styleUrl: './barbershop.component.css'
 })
 export class BarbershopComponent implements OnInit {
   private readonly api = inject(BarbershopApiService);

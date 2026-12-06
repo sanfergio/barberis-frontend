@@ -5,11 +5,10 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/auth/auth-error';
 
 @Component({
-  selector: 'app-barber-login',
-  standalone: true,
-  imports: [FormsModule, RouterLink],
-  templateUrl: './barber-login.component.html',
-  styleUrl: './barber-login.component.css'
+    selector: 'app-barber-login',
+    imports: [FormsModule, RouterLink],
+    templateUrl: './barber-login.component.html',
+    styleUrl: './barber-login.component.css'
 })
 export class BarberLoginComponent implements OnInit {
   private readonly auth = inject(AuthService);

@@ -5,11 +5,10 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/auth/auth-error';
 
 @Component({
-  selector: 'app-client-login',
-  standalone: true,
-  imports: [FormsModule, RouterLink],
-  templateUrl: './client-login.component.html',
-  styleUrl: './client-login.component.css'
+    selector: 'app-client-login',
+    imports: [FormsModule, RouterLink],
+    templateUrl: './client-login.component.html',
+    styleUrl: './client-login.component.css'
 })
 export class ClientLoginComponent implements OnInit {
   private readonly auth = inject(AuthService);
