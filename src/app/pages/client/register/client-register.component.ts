@@ -1,15 +1,15 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/auth/auth-error';
 
 @Component({
-  selector: 'app-client-register',
-  standalone: true,
-  imports: [FormsModule, RouterLink],
-  templateUrl: './client-register.component.html',
-  styleUrl: './client-register.component.css'
+    selector: 'app-client-register',
+    imports: [FormsModule, RouterLink],
+    templateUrl: './client-register.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './client-register.component.css'
 })
 export class ClientRegisterComponent implements OnInit {
   private readonly auth = inject(AuthService);

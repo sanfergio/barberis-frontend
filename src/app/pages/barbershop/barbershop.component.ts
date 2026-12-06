@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../components/header/header.component';
@@ -8,11 +8,11 @@ import { BarbershopApiService } from '../../core/api/barbershop-api.service';
 import { BarbeariaDetalhe } from '../../core/models/models';
 
 @Component({
-  selector: 'app-barbershop',
-  standalone: true,
-  imports: [FormsModule, RouterLink, HeaderComponent],
-  templateUrl: './barbershop.component.html',
-  styleUrl: './barbershop.component.css'
+    selector: 'app-barbershop',
+    imports: [FormsModule, RouterLink, HeaderComponent],
+    templateUrl: './barbershop.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './barbershop.component.css'
 })
 export class BarbershopComponent implements OnInit {
   private readonly api = inject(BarbershopApiService);

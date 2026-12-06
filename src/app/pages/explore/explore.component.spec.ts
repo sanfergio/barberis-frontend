@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ExploreComponent } from './explore.component';
 
@@ -11,7 +11,7 @@ describe('ExploreComponent', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       imports: [ExploreComponent],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideRouter([]), provideHttpClient(withXhr()), provideHttpClientTesting()]
     });
     httpMock = TestBed.inject(HttpTestingController);
   });

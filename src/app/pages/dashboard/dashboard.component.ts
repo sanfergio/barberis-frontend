@@ -1,15 +1,15 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BarbershopApiService } from '../../core/api/barbershop-api.service';
 import { Agendamento, Barbearia, BarbeariaDetalhe, BarbeariaPerfilRequest, ServicoRequest } from '../../core/models/models';
 
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [FormsModule, RouterLink],
-  templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.css'
+    selector: 'app-dashboard',
+    imports: [FormsModule, RouterLink],
+    templateUrl: './dashboard.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent implements OnInit {
   private readonly api = inject(BarbershopApiService);
