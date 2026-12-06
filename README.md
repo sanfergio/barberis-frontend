@@ -1,27 +1,67 @@
-# Frontend
+# Barberis - Frontend
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.17.
+Aplicação Angular 17 (componentes standalone) que consome a API REST do backend.
 
-## Development server
+## Pré-requisitos
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+- [Node.js 20 LTS](https://nodejs.org/) (inclui o npm; a imagem Docker usa `node:20-alpine`)
+- Git
+- Backend em execução (veja o [README do backend](https://github.com/sanfergio/barberis-backend#readme))
+- Google Chrome, apenas para rodar os testes unitários
 
-## Code scaffolding
+## Instalação
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+```bash
+git clone https://github.com/sanfergio/barberis-frontend.git
+cd barberis-frontend
+npm ci
+```
 
-## Build
+## Executar localmente
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+1. Suba o backend primeiro, em `http://localhost:5000`.
+2. Na raiz do frontend:
 
-## Running unit tests
+```bash
+npm start
+```
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+3. Acesse `http://localhost:4200`.
 
-## Running end-to-end tests
+O `npm start` roda `ng serve` com o arquivo `proxy.conf.json`. Todas as chamadas para `/api` são encaminhadas para `http://localhost:5000`, então não é preciso configurar URL da API. Se o backend não estiver no ar, as telas que carregam dados ficam vazias ou com erro.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+Para usar outra porta: `npx ng serve --port 4300`.
 
-## Further help
+## Build de produção
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+```bash
+npm run build
+```
+
+Os arquivos são gerados em `dist/`.
+
+## Testes
+
+Os testes usam Karma e Jasmine e precisam de um Chrome instalado. Para rodar uma vez, sem modo watch, em Chrome headless:
+
+```bash
+npx ng test --watch=false --browsers=ChromeHeadless
+```
+
+Se o Karma não encontrar o Chrome, defina a variável `CHROME_BIN` apontando para o executável.
+
+## Estrutura
+
+```
+src/app/
+  core/       serviços compartilhados: api (BarbershopApiService) e auth (AuthService)
+  pages/      telas (ex.: explore, barbershop, dashboard)
+  components/ componentes reutilizáveis
+```
+
+## Problemas comuns
+
+- **Erros em `/api` ou tela sem dados:** o backend não está rodando em `localhost:5000`.
+- **Porta 4200 ocupada:** use `npx ng serve --port 4300`.
+- **PowerShell bloqueia `npm`:** execute pelo Git Bash ou use `npm.cmd` / `npx.cmd`.
+- **Testes não abrem o navegador:** instale o Chrome ou defina `CHROME_BIN`.
