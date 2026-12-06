@@ -3,10 +3,11 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/auth/auth-error';
+import { HeaderComponent } from '../../../components/header/header.component';
 
 @Component({
     selector: 'app-barber-register',
-    imports: [FormsModule, RouterLink],
+    imports: [FormsModule, RouterLink, HeaderComponent],
     templateUrl: './barber-register.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './barber-register.component.css'

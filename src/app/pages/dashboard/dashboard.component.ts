@@ -1,12 +1,13 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { HeaderComponent } from '../../components/header/header.component';
 import { BarbershopApiService } from '../../core/api/barbershop-api.service';
 import { Agendamento, Barbearia, BarbeariaDetalhe, BarbeariaPerfilRequest, ServicoRequest } from '../../core/models/models';
 
 @Component({
     selector: 'app-dashboard',
-    imports: [FormsModule, RouterLink],
+    imports: [FormsModule, RouterLink, HeaderComponent],
     templateUrl: './dashboard.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './dashboard.component.css'
