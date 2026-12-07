@@ -188,7 +188,8 @@ textarea:focus-visible {
 }
 
 .dias button.selecionado {
-  background: var(--dourado);
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: -2px;
   font-weight: 700;
 }
 
@@ -203,12 +204,25 @@ textarea:focus-visible {
   margin: 0.35rem 0;
 }
 
+.acoes-agendamento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.evento form {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
 .evento.cancelado {
   border-color: #b91c1c;
 }
 
-.evento.remarcado {
-  border-color: #1d4ed8;
+.evento.concluido {
+  border-color: #16a34a;
 }
 
 .status-agendamento {

@@ -14,16 +14,25 @@ describe('Notificações no cabeçalho', () => {
       { provide: NotificationsService, useValue: { naoLidas: signal(2) } }] });
     const fixture = TestBed.createComponent(HeaderComponent);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('a[aria-label="Ver lembretes"]').getAttribute('href')).toBe('/partner/painel/lembretes');
+    expect(fixture.nativeElement.querySelector('a[aria-label="Ver notificações"]').getAttribute('href')).toBe('/partner/painel/lembretes');
     expect(fixture.nativeElement.querySelector('.contador').textContent.trim()).toBe('2');
   });
 
-  it('não mostra o link para um cliente', () => {
+  it('mostra o link para notificações ao cliente autenticado', () => {
     localStorage.setItem('barberis.sessao', JSON.stringify({ token: 'teste', papel: 'Cliente', nome: 'Cliente' }));
     TestBed.configureTestingModule({ imports: [HeaderComponent], providers: [provideRouter([]), provideHttpClient(),
       { provide: NotificationsService, useValue: { naoLidas: signal(0) } }] });
     const fixture = TestBed.createComponent(HeaderComponent);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('a[aria-label="Ver lembretes"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[aria-label="Ver notificações"]').getAttribute('href')).toBe('/cliente/notificacoes');
+  });
+
+  it('não mostra notificações sem autenticação', () => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ imports: [HeaderComponent], providers: [provideRouter([]), provideHttpClient(),
+      { provide: NotificationsService, useValue: { naoLidas: signal(0) } }] });
+    const fixture = TestBed.createComponent(HeaderComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[aria-label="Ver notificações"]')).toBeNull();
   });
 });

@@ -12,6 +12,7 @@ import {
   BarbeariaResumo,
   Bloqueio,
   BloqueioRequest,
+  DiaAgenda,
   CancelarAgendamentoRequest,
   Profissional,
   ProfissionalRequest,
@@ -129,6 +130,14 @@ export class BarbershopApiService {
     return this.http.post<Agendamento>(`/api/agendamentos/${id}/remarcar`, request).pipe(timeout(TEMPO_LIMITE_MS));
   }
 
+  cancelarAgendamentoParceiro(id: number) {
+    return this.http.post<Agendamento>(`/api/agenda/agendamentos/${id}/cancelar`, {}).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  remarcarAgendamentoParceiro(id: number, dataHoraInicio: string) {
+    return this.http.post<Agendamento>(`/api/agenda/agendamentos/${id}/remarcar`, { dataHoraInicio }).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
   agenda(profissionalId: number, data: string) {
     const params = new HttpParams().set('profissionalId', profissionalId).set('data', data);
     return this.http.get<Agendamento[]>('/api/agenda', { params }).pipe(timeout(TEMPO_LIMITE_MS));
@@ -137,6 +146,11 @@ export class BarbershopApiService {
   agendaSemana(profissionalId: number, data: string) {
     const params = new HttpParams().set('profissionalId', profissionalId).set('data', data);
     return this.http.get<Agendamento[]>('/api/agenda/semana', { params }).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  agendaMes(profissionalId: number, data: string) {
+    const params = new HttpParams().set('profissionalId', profissionalId).set('data', data);
+    return this.http.get<DiaAgenda[]>('/api/agenda/mes', { params }).pipe(timeout(TEMPO_LIMITE_MS));
   }
 
   bloqueiosSemana(profissionalId: number, data: string) {

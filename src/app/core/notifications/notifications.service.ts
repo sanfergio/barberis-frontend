@@ -35,7 +35,7 @@ export class NotificationsService {
 
     effect(onCleanup => {
       const sessao = this.auth.sessao();
-      if (sessao?.papel !== 'Barbeiro') {
+      if (!sessao || (sessao.papel !== 'Barbeiro' && sessao.papel !== 'Cliente')) {
         this.atualizacoes.next(false);
         this.notificacoes.set([]);
         this.conectado.set(false);
@@ -43,6 +43,7 @@ export class NotificationsService {
         return;
       }
       const cancelamento = new AbortController();
+      this.notificacoes.set([]);
       this.carregar();
       void this.conectar(sessao.token, cancelamento.signal);
       const atualizador = setInterval(() => {

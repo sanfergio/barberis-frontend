@@ -31,6 +31,7 @@ describe('Agenda do parceiro', () => {
   });
 
   function responderAgenda(): void {
+    http.expectOne(r => r.url === '/api/agenda/mes' && r.params.get('data') === component.data).flush([]);
     http.expectOne(r => r.url === '/api/agenda' && r.params.get('data') === component.data).flush([
       { id: 1, clienteNome: 'Ana', profissionalNome: 'Carlos', servicos: [{ nome: 'Corte' }], total: 40, dataHoraInicio: '2027-01-05T09:00:00-03:00', dataHoraFim: '2027-01-05T09:30:00-03:00', status: 'Confirmado' }
     ]);
@@ -69,6 +70,7 @@ describe('Agenda do parceiro', () => {
     component.selecionarVisualizacaoAgenda('semana');
     const agendamentos = http.expectOne(r => r.url === '/api/agenda/semana' && r.params.get('data') === component.data);
     const bloqueios = http.expectOne(r => r.url === '/api/agenda/bloqueios/semana' && r.params.get('data') === component.data);
+    http.expectOne(r => r.url === '/api/agenda/mes' && r.params.get('data') === component.data).flush([]);
     agendamentos.flush([]);
     bloqueios.flush([
       { id: 2, profissionalId: 7, dataHoraInicio: '2027-01-06T12:00:00-03:00', dataHoraFim: '2027-01-06T13:00:00-03:00', motivo: 'Almoço' }
@@ -87,6 +89,10 @@ describe('Agenda do parceiro', () => {
       descricao: '', horaAbertura: '09:00', horaFechamento: '19:00',
       imagens: [], fotos: [], barbeiros: [{ id: 7, nome: 'Carlos' }], servicos: []
     });
+    expect(fixture.componentInstance.profissionalId).toBe(7);
+    http.expectOne(r => r.url === '/api/agenda').flush([]);
+    http.expectOne(r => r.url === '/api/agenda/bloqueios').flush([]);
+    http.expectOne(r => r.url === '/api/agenda/mes').flush([]);
     fixture.componentInstance.profissionalId = 7;
     fixture.componentInstance.data = '2027-01-01';
     fixture.detectChanges();
@@ -113,24 +119,105 @@ describe('Agenda do parceiro', () => {
       descricao: '', horaAbertura: '09:00', horaFechamento: '19:00',
       imagens: [], fotos: [], barbeiros: [{ id: 7, nome: 'Carlos' }], servicos: []
     });
+    http.expectOne(r => r.url === '/api/agenda').flush([]);
+    http.expectOne(r => r.url === '/api/agenda/bloqueios').flush([]);
+    http.expectOne(r => r.url === '/api/agenda/mes').flush([]);
     const agenda = fixture.componentInstance;
     agenda.profissionalId = 7;
     const base = { clienteNome: 'Ana', clienteTelefone: '', profissionalId: 7, profissionalNome: 'Carlos', servicos: [], total: 40, duracaoMinutos: 30, dataHoraInicio: '2027-01-05T09:00:00-03:00', dataHoraFim: '2027-01-05T09:30:00-03:00' };
     agenda.agendamentos = [
       { ...base, id: 1, status: 'confirmado' },
       { ...base, id: 2, status: 'cancelado' },
-      { ...base, id: 3, status: 'remarcado' }
+      { ...base, id: 3, status: 'concluido' }
     ];
     fixture.detectChanges();
 
     const eventos: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('article.evento');
     expect(eventos.length).toBe(3);
-    expect(eventos[0].textContent).toContain('confirmado');
+    expect(eventos[0].textContent).toContain('Agendado');
     expect(eventos[1].textContent).toContain('cancelado');
     expect(eventos[1].classList.contains('cancelado')).toBeTrue();
-    expect(eventos[2].textContent).toContain('remarcado');
-    expect(eventos[2].classList.contains('remarcado')).toBeTrue();
+    expect(eventos[2].textContent).toContain('concluido');
+    expect(eventos[2].classList.contains('concluido')).toBeTrue();
+    const cores = Array.from(eventos, evento =>
+      getComputedStyle(evento.querySelector('.status-agendamento')!).color
+    );
+    expect(cores).toEqual(['rgb(138, 90, 0)', 'rgb(185, 28, 28)', 'rgb(21, 128, 61)']);
     fixture.destroy();
+  });
+
+  it('colore os dias por status e combina cores no mesmo dia', () => {
+    const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/barbearias/minhas').flush([{ id: 1, nome: 'Barbearia' }]);
+    http.expectOne('/api/barbearias/minhas/1').flush({
+      id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Centro',
+      descricao: '', horaAbertura: '09:00', horaFechamento: '19:00',
+      imagens: [], fotos: [], barbeiros: [{ id: 7, nome: 'Carlos' }], servicos: []
+    });
+    http.expectOne(r => r.url === '/api/agenda').flush([]);
+    http.expectOne(r => r.url === '/api/agenda/bloqueios').flush([]);
+    http.expectOne(r => r.url === '/api/agenda/mes').flush([]);
+    fixture.componentInstance.data = '2027-01-01';
+    fixture.componentInstance.diasComAgendamentos = [
+      { data: '2027-01-01', agendado: true, confirmado: true, concluido: false, cancelado: false },
+      { data: '2027-01-02', agendado: true, confirmado: false, concluido: true, cancelado: false },
+      { data: '2027-01-03', agendado: false, confirmado: false, concluido: false, cancelado: true },
+      { data: '2027-01-04', agendado: true, confirmado: true, concluido: true, cancelado: false },
+      { data: '2027-01-05', agendado: true, confirmado: true, concluido: false, cancelado: true },
+      { data: '2027-01-06', agendado: true, confirmado: false, concluido: true, cancelado: true },
+      { data: '2027-01-07', agendado: true, confirmado: true, concluido: true, cancelado: true }
+    ];
+    fixture.detectChanges();
+    const dias: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('.dias button'));
+    expect(getComputedStyle(dias[0]).backgroundColor).toBe('rgb(212, 175, 55)');
+    expect(getComputedStyle(dias[1]).backgroundColor).toBe('rgb(21, 128, 61)');
+    expect(getComputedStyle(dias[2]).backgroundColor).toBe('rgb(185, 28, 28)');
+    const amarelo = 'rgb(212, 175, 55)';
+    const verde = 'rgb(21, 128, 61)';
+    const vermelho = 'rgb(185, 28, 28)';
+    for (const [indice, cores] of [[3, [amarelo, verde]], [4, [amarelo, vermelho]], [5, [verde, vermelho]], [6, [amarelo, verde, vermelho]]] as const) {
+      const fundo = getComputedStyle(dias[indice]).backgroundImage;
+      for (const cor of cores) expect(fundo).toContain(cor);
+    }
+    expect(dias[6].getAttribute('aria-label')).toContain('agendado e concluído e cancelado');
+    fixture.destroy();
+  });
+
+  it('sinaliza API antiga que não diferencia os status do calendário', () => {
+    component.consultarAgenda();
+    http.expectOne(r => r.url === '/api/agenda').flush([]);
+    http.expectOne(r => r.url === '/api/agenda/bloqueios').flush([]);
+    http.expectOne(r => r.url === '/api/agenda/mes').flush([{ data: component.data, agendado: true, cancelado: false }]);
+    expect(component.agendaFalhou).toBeTrue();
+    expect(component.mensagem).toContain('API precisa ser atualizada');
+    expect(component.diasComAgendamentos).toEqual([]);
+  });
+
+  it('permite cancelar e remarcar agendamentos confirmados pelo parceiro', () => {
+    const agendamento = { id: 1, clienteNome: 'Ana', clienteTelefone: '', profissionalId: 7, profissionalNome: 'Carlos', servicos: [], total: 40, duracaoMinutos: 30, dataHoraInicio: '2027-01-05T09:00:00-03:00', dataHoraFim: '2027-01-05T09:30:00-03:00', status: 'confirmado' };
+    spyOn(window, 'confirm').and.returnValue(true);
+    component.cancelarAgendamento(agendamento);
+    http.expectOne('/api/agenda/agendamentos/1/cancelar').flush({});
+    responderAgenda();
+    component.iniciarRemarcacao(agendamento);
+    component.dataRemarcacao = '2027-01-06';
+    component.horaRemarcacao = '14:30';
+    component.confirmarRemarcacao();
+    const request = http.expectOne('/api/agenda/agendamentos/1/remarcar');
+    expect(request.request.body).toEqual({ dataHoraInicio: '2027-01-06T14:30:00' });
+    request.flush({});
+    responderAgenda();
+  });
+
+  it('exibe erro de conflito ao remarcar', () => {
+    const agendamento = { id: 1, clienteNome: 'Ana', clienteTelefone: '', profissionalId: 7, profissionalNome: 'Carlos', servicos: [], total: 40, duracaoMinutos: 30, dataHoraInicio: '2027-01-05T09:00:00-03:00', dataHoraFim: '2027-01-05T09:30:00-03:00', status: 'confirmado' };
+    component.iniciarRemarcacao(agendamento);
+    component.horaRemarcacao = '10:00';
+    component.confirmarRemarcacao();
+    http.expectOne('/api/agenda/agendamentos/1/remarcar').flush({ mensagem: 'Horário já ocupado.' }, { status: 409, statusText: 'Conflict' });
+    expect(component.mensagem).toContain('Horário já ocupado.');
+    expect(component.remarcandoAgendamento).not.toBeNull();
   });
 
   it('cria e remove bloqueios, atualizando a agenda', () => {
@@ -154,8 +241,10 @@ describe('Agenda do parceiro', () => {
     expect(component.mensagem).toContain('posterior');
     component.consultarAgenda();
     const bloqueios = http.expectOne(r => r.url === '/api/agenda/bloqueios');
+    const mes = http.expectOne(r => r.url === '/api/agenda/mes');
     http.expectOne(r => r.url === '/api/agenda').flush('Erro', { status: 500, statusText: 'Erro' });
     expect(bloqueios.cancelled).toBeTrue();
+    expect(mes.cancelled).toBeTrue();
     expect(component.agendaFalhou).toBeTrue();
     expect(component.mensagem).toContain('Não foi possível');
   });

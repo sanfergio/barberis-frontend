@@ -16,6 +16,7 @@ export const routes: Routes = [
   { path: '', component: LandingComponent, canActivate: [publicoGuard] },
   { path: 'explorar', component: ExploreComponent },
   { path: 'cliente/agendamentos', component: AppointmentsComponent, canActivate: [papelGuard('Cliente')] },
+  { path: 'cliente/notificacoes', component: RemindersComponent, canActivate: [papelGuard('Cliente')] },
   { path: 'termos', component: TermsComponent },
   { path: 'barbearias/:nickname', component: BarbershopComponent },
   { path: 'partner/anuncio/:id', component: BarbershopComponent, canActivate: [papelGuard('Barbeiro')], data: { previa: true } },

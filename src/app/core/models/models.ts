@@ -162,6 +162,14 @@ export interface Bloqueio {
   motivo: string;
 }
 
+export interface DiaAgenda {
+  data: string;
+  agendado: boolean;
+  cancelado: boolean;
+  confirmado: boolean;
+  concluido: boolean;
+}
+
 export interface BloqueioRequest {
   profissionalId: number;
   dataHoraInicio: string;

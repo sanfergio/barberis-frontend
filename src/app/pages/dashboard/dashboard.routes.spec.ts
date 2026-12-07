@@ -45,7 +45,19 @@ describe('Páginas do painel', () => {
         descricao: '', horaAbertura: '09:00', horaFechamento: '19:00',
         imagens: [], fotos: [], barbeiros: [{ id: 7, nome: 'Carlos' }], servicos: []
       });
+      if (secao.url.endsWith('/agenda')) {
+        http.expectOne(r => r.url === '/api/agenda' && r.params.get('profissionalId') === '7').flush([]);
+        http.expectOne(r => r.url === '/api/agenda/bloqueios').flush([]);
+        http.expectOne(r => r.url === '/api/agenda/mes').flush([
+          { data: new Date().toLocaleDateString('en-CA'), agendado: true, confirmado: true, concluido: false, cancelado: true }
+        ]);
+      }
       harness.detectChanges();
+      if (secao.url.endsWith('/agenda')) {
+        const dia = harness.routeNativeElement?.querySelector('button.com-agendamento.com-cancelamento');
+        expect(dia).not.toBeNull();
+        expect(dia?.getAttribute('aria-label')).toContain('agendado e cancelado');
+      }
       const secoesVisiveis = harness.routeNativeElement?.querySelectorAll('main > section');
       const conteudo = Array.from(secoesVisiveis ?? []).map(elemento => elemento.textContent ?? '').join(' ');
       expect(conteudo).toContain(secao.titulo);
@@ -92,7 +104,7 @@ describe('Páginas do painel', () => {
     await harness.navigateByUrl('/cliente/agendamentos');
     http.expectOne('/api/agendamentos').flush([]);
     harness.detectChanges();
-    expect(harness.routeNativeElement?.textContent).toContain('Nenhum agendamento futuro');
+    expect(harness.routeNativeElement?.textContent).toContain('Nenhum agendamento encontrado');
   });
 
   it('abre a prévia privada de anúncio ainda não publicado', async () => {

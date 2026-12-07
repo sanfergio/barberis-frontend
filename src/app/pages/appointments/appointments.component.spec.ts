@@ -3,19 +3,22 @@ import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { AppointmentsComponent } from './appointments.component';
+import { NotificationsService } from '../../core/notifications/notifications.service';
+import { signal } from '@angular/core';
 
 describe('AppointmentsComponent', () => {
   let http: HttpTestingController;
   const agendamento = {
     id: 1, profissionalId: 2, profissionalNome: 'Carlos',
-    dataHoraInicio: '2026-12-10T10:00:00', servicos: [{ servicoId: 1, nome: 'Corte' }]
+    dataHoraInicio: '2026-12-10T10:00:00', status: 'confirmado', servicos: [{ servicoId: 1, nome: 'Corte' }]
   };
 
   beforeEach(() => {
     localStorage.setItem('barberis.sessao', JSON.stringify({ token: 't', nome: 'Ana', papel: 'Cliente', telefone: '123' }));
     TestBed.configureTestingModule({
       imports: [AppointmentsComponent],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+        { provide: NotificationsService, useValue: { naoLidas: signal(0) } }]
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -38,6 +41,7 @@ describe('AppointmentsComponent', () => {
     http.expectNone('/api/agendamentos/1/cancelar');
     fixture.nativeElement.querySelector('.modal-perigo').click();
     http.expectOne('/api/agendamentos/1/cancelar').flush({});
+    http.expectOne('/api/agendamentos').flush([{ ...agendamento, status: 'cancelado' }]);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Agendamento cancelado.');
   });

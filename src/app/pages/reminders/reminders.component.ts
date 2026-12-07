@@ -5,6 +5,7 @@ import { timeout } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header.component';
 import { LembreteParceiro } from '../../core/models/models';
 import { NotificationsService } from '../../core/notifications/notifications.service';
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-reminders',
@@ -16,12 +17,13 @@ import { NotificationsService } from '../../core/notifications/notifications.ser
 export class RemindersComponent implements OnInit {
   private readonly http = inject(HttpClient);
   readonly notificacoes = inject(NotificationsService);
+  readonly auth = inject(AuthService);
   lembretes: LembreteParceiro[] = [];
   carregando = false;
   erro = '';
 
   ngOnInit(): void {
-    this.carregar();
+    if (this.auth.sessao()?.papel === 'Barbeiro') this.carregar();
   }
 
   carregar(): void {

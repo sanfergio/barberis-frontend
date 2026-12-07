@@ -11,13 +11,16 @@
       <article class="agendamento">
         <strong>{{ nomesServicos(agendamento) }}</strong>
         <span>{{ agendamento.profissionalNome }} · {{ agendamento.dataHoraInicio.slice(0, 10) }} às {{ hora(agendamento.dataHoraInicio) }}</span>
+        <span>Status: {{ agendamento.status }}</span>
         <div class="acoes">
           <button type="button" [disabled]="carregando" (click)="iniciarRemarcacao(agendamento)">Remarcar</button>
-          <button type="button" [disabled]="carregando" (click)="cancelamento = agendamento">Cancelar</button>
+          @if (agendamento.status === 'confirmado') {
+            <button type="button" [disabled]="carregando" (click)="cancelamento = agendamento">Cancelar</button>
+          }
         </div>
       </article>
     } @empty {
-      @if (!carregando) { <p>Nenhum agendamento futuro. <a routerLink="/explorar">Explorar barbearias</a></p> }
+      @if (!carregando) { <p>Nenhum agendamento encontrado. <a routerLink="/explorar">Explorar barbearias</a></p> }
     }
   }
 

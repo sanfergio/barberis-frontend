@@ -7,7 +7,7 @@ import { forkJoin, Subscription } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header.component';
 import { BarbershopApiService } from '../../core/api/barbershop-api.service';
 import { ViaCepService } from '../../core/api/viacep.service';
-import { Agendamento, Barbearia, BarbeariaDetalhe, BarbeariaPerfilRequest, Bloqueio, Servico, ServicoRequest } from '../../core/models/models';
+import { Agendamento, Barbearia, BarbeariaDetalhe, BarbeariaPerfilRequest, Bloqueio, DiaAgenda, Servico, ServicoRequest } from '../../core/models/models';
 
 @Component({
     selector: 'app-dashboard',
@@ -51,9 +51,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   visualizacaoAgenda: 'dia' | 'semana' = 'dia';
   agendamentos: Agendamento[] = [];
   bloqueios: Bloqueio[] = [];
+  diasComAgendamentos: DiaAgenda[] = [];
   carregandoAgenda = false;
   agendaFalhou = false;
   salvandoBloqueio = false;
+  alterandoAgendamento = false;
+  remarcandoAgendamento: Agendamento | null = null;
+  dataRemarcacao = '';
+  horaRemarcacao = '';
   inicioBloqueio = '09:00';
   fimBloqueio = '10:00';
   diaInteiro = false;
@@ -369,6 +374,46 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return agendamento.servicos.map(s => s.nome).join(', ');
   }
 
+  cancelarAgendamento(agendamento: Agendamento): void {
+    if (this.alterandoAgendamento || !window.confirm(`Cancelar o agendamento de ${agendamento.clienteNome}?`)) return;
+    this.alterandoAgendamento = true;
+    this.api.cancelarAgendamentoParceiro(agendamento.id).subscribe({
+      next: () => {
+        this.alterandoAgendamento = false;
+        this.remarcandoAgendamento = null;
+        this.consultarAgenda();
+        this.informarSucesso('Agendamento cancelado.');
+      },
+      error: (erro: unknown) => {
+        this.alterandoAgendamento = false;
+        this.falhar(this.mensagemDaApi(erro, 'Não foi possível cancelar o agendamento.'));
+      }
+    });
+  }
+
+  iniciarRemarcacao(agendamento: Agendamento): void {
+    this.remarcandoAgendamento = agendamento;
+    this.dataRemarcacao = agendamento.dataHoraInicio.slice(0, 10);
+    this.horaRemarcacao = agendamento.dataHoraInicio.slice(11, 16);
+  }
+
+  confirmarRemarcacao(): void {
+    if (!this.remarcandoAgendamento || !this.dataRemarcacao || !this.horaRemarcacao || this.alterandoAgendamento) return;
+    this.alterandoAgendamento = true;
+    this.api.remarcarAgendamentoParceiro(this.remarcandoAgendamento.id, `${this.dataRemarcacao}T${this.horaRemarcacao}:00`).subscribe({
+      next: () => {
+        this.alterandoAgendamento = false;
+        this.remarcandoAgendamento = null;
+        this.consultarAgenda();
+        this.informarSucesso('Agendamento remarcado.');
+      },
+      error: (erro: unknown) => {
+        this.alterandoAgendamento = false;
+        this.falhar(this.mensagemDaApi(erro, 'Não foi possível remarcar o agendamento.'));
+      }
+    });
+  }
+
   get mesAgenda(): string {
     const [ano, mes] = this.data.split('-').map(Number);
     return new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date(ano, mes - 1, 1));
@@ -413,10 +458,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return `${data.slice(8, 10)}/${data.slice(5, 7)}/${data.slice(0, 4)}`;
   }
 
+  estadoDoDia(data: string): DiaAgenda | undefined {
+    return this.diasComAgendamentos.find(dia => dia.data === data);
+  }
+
+  descricaoDoDia(data: string): string {
+    const estado = this.estadoDoDia(data);
+    const estados = [estado?.confirmado ? 'agendado' : '', estado?.concluido ? 'concluído' : '', estado?.cancelado ? 'cancelado' : ''].filter(Boolean);
+    return estados.length ? `${data}: ${estados.join(' e ')}` : data;
+  }
+
   consultarAgenda(): void {
     this.consultaAgenda?.unsubscribe();
     this.agendamentos = [];
     this.bloqueios = [];
+    this.diasComAgendamentos = [];
     this.agendaFalhou = false;
     this.mensagemSucesso = false;
     this.mensagem = '';
@@ -432,11 +488,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
       agendamentos: agendamentos$,
       bloqueios: this.visualizacaoAgenda === 'semana'
         ? this.api.bloqueiosSemana(this.profissionalId, this.data)
-        : this.api.bloqueios(this.profissionalId, this.data)
+        : this.api.bloqueios(this.profissionalId, this.data),
+      dias: this.api.agendaMes(this.profissionalId, this.data)
     }).subscribe({
       next: resultado => {
+        if (resultado.dias.some(dia => typeof dia.confirmado !== 'boolean' || typeof dia.concluido !== 'boolean' || typeof dia.cancelado !== 'boolean')) {
+          this.carregandoAgenda = false;
+          this.agendaFalhou = true;
+          this.mensagem = 'A API precisa ser atualizada para exibir os status do calendário.';
+          return;
+        }
         this.agendamentos = resultado.agendamentos;
         this.bloqueios = resultado.bloqueios;
+        this.diasComAgendamentos = resultado.dias;
         this.carregandoAgenda = false;
       },
       error: () => {
@@ -509,6 +573,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.api.detalharMinha(this.barbearia.id).subscribe({
       next: detalhe => {
         this.detalhe = detalhe;
+        if (this.secao === 'agenda' && (!this.profissionalId || !detalhe.barbeiros.some(b => b.id === this.profissionalId))) {
+          this.profissionalId = detalhe.barbeiros[0]?.id ?? null;
+          if (this.profissionalId !== null) this.consultarAgenda();
+        }
         if (this.secao === 'pagina' && detalhe.enderecoValidado === false) {
           this.alterandoEndereco = true;
         }

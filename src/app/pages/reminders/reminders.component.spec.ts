@@ -67,4 +67,17 @@ describe('Lembretes do parceiro', () => {
     (fixture.nativeElement.querySelector('.nao-lida button') as HTMLButtonElement).click();
     expect(servico.marcarLida).toHaveBeenCalledWith(8);
   });
+
+  it('exibe notificações para cliente sem consultar lembretes do parceiro', () => {
+    localStorage.setItem('barberis.sessao', JSON.stringify({ token: 'teste', papel: 'Cliente', nome: 'Cliente' }));
+    notificacoes.set([{ id: 9, tipo: 'cancelado', cliente: 'Ana', barbearia: 'Barbearia', profissional: 'Carlos',
+      servicos: ['Corte'], dataHora: '2027-01-05T10:00:00-03:00', dataHoraAnterior: null,
+      criadoEm: '2027-01-01T10:00:00Z', lida: false }]);
+    const fixture = TestBed.createComponent(RemindersComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Agendamento cancelado');
+    expect(fixture.nativeElement.textContent).not.toContain('Próximos lembretes');
+    (fixture.nativeElement.querySelector('.nao-lida button') as HTMLButtonElement).click();
+    expect(servico.marcarLida).toHaveBeenCalledWith(9);
+  });
 });
