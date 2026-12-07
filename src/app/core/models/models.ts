@@ -22,6 +22,25 @@ export interface BarbeariaRequest {
 export interface BarbeariaResumo extends Barbearia {
   distanciaKm: number | null;
   quantidadeBarbeiros: number;
+  fotoPerfil: string | null;
+  mediaAvaliacoes: number | null;
+  quantidadeAvaliacoes: number;
+}
+
+export interface Avaliacao {
+  id: number;
+  autor: string;
+  profissionalId: number;
+  profissional: string;
+  nota: number;
+  comentario: string;
+  criadaEm: string;
+}
+
+export interface ImagemBarbearia {
+  id: number;
+  url: string;
+  principal: boolean;
 }
 
 export interface Profissional {
@@ -77,6 +96,7 @@ export interface BarbeariaDetalhe extends Barbearia {
   horaAbertura: string;
   horaFechamento: string;
   imagens: string[];
+  fotos: ImagemBarbearia[];
   barbeiros: Profissional[];
   servicos: Servico[];
   enderecoValidado?: boolean;

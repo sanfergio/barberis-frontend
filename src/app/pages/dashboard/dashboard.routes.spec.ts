@@ -39,7 +39,7 @@ describe('Páginas do painel', () => {
       http.expectOne('/api/barbearias/minhas/1').flush({
         id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Centro',
         descricao: '', horaAbertura: '09:00', horaFechamento: '19:00',
-        imagens: [], barbeiros: [{ id: 7, nome: 'Carlos' }], servicos: []
+        imagens: [], fotos: [], barbeiros: [{ id: 7, nome: 'Carlos' }], servicos: []
       });
       harness.detectChanges();
       const secoesVisiveis = harness.routeNativeElement?.querySelectorAll('main > section');
@@ -66,5 +66,29 @@ describe('Páginas do painel', () => {
     await harness.navigateByUrl('/partner');
     expect(TestBed.inject(Router).url).toBe('/partner/entrar');
     http.expectNone('/api/barbearias/minhas');
+  });
+
+  it('abre a prévia privada de anúncio ainda não publicado', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/partner/painel/agenda');
+    http.expectOne('/api/barbearias/minhas').flush([{ id: 1, nome: 'Barbearia' }]);
+    http.expectOne('/api/barbearias/minhas/1').flush({
+      id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Centro',
+      descricao: '', horaAbertura: '09:00', horaFechamento: '19:00', adsStatus: false,
+      imagens: [], fotos: [], barbeiros: [], servicos: []
+    });
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('a[href="/partner/anuncio/1"]')?.textContent).toContain('Visualizar meu anúncio');
+    await harness.navigateByUrl('/partner/anuncio/1');
+    http.expectOne('/api/barbearias/minhas/1').flush({
+      id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Centro',
+      descricao: '', horaAbertura: '09:00', horaFechamento: '19:00', adsStatus: false,
+      imagens: [], fotos: [], barbeiros: [], servicos: []
+    });
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Prévia do anúncio');
+    expect(harness.routeNativeElement?.textContent).toContain('modo de leitura');
+    expect(harness.routeNativeElement?.querySelector('.resumo')).toBeNull();
+    http.expectNone('/api/barbearias/1/avaliacoes');
   });
 });

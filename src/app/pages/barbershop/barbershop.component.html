@@ -6,6 +6,9 @@
     <div class="cabecalho-barbearia">
       <h1>{{ barbearia.nome }}</h1>
       <p>&#64;{{ barbearia.nickname }} · {{ barbearia.endereco }}</p>
+      @if (previa && !barbearia.adsStatus) {
+        <p>Prévia do anúncio: ele ainda não está disponível para clientes.</p>
+      }
     </div>
     <nav class="abas" aria-label="Informações da barbearia">
       <button type="button" (click)="irPara('fotos')">Fotos</button>
@@ -13,25 +16,36 @@
       <button type="button" (click)="irPara('sobre')">Sobre</button>
       <button type="button" (click)="irPara('avaliacoes')">Avaliações</button>
     </nav>
-    <div id="fotos" class="galeria" aria-label="Fotos da barbearia">
-      @for (imagem of (mostrarTodasFotos ? barbearia.imagens : barbearia.imagens.slice(0, 3)); track $index) {
-        <img [src]="imagem" [alt]="'Foto de ' + barbearia.nome" />
-      } @empty {
-        <div class="sem-imagem" aria-hidden="true">{{ inicial }}</div>
+    <div class="fotos-container">
+      <div #galeria id="fotos" class="galeria" tabindex="0" aria-label="Fotos da barbearia. Deslize para ver as próximas." (scroll)="atualizarFotoAtual(galeria)">
+        @for (imagem of barbearia.imagens; track $index) {
+          <img [src]="imagem" [alt]="'Foto de ' + barbearia.nome" [class.foto-extra]="$index >= 3 && !mostrarTodasFotos" draggable="false" />
+        } @empty {
+          <div class="sem-imagem" aria-hidden="true">{{ inicial }}</div>
+        }
+      </div>
+      @if (barbearia.imagens.length > 1) {
+        <span class="contador-fotos" aria-live="polite">{{ fotoAtual }}/{{ barbearia.imagens.length }}</span>
       }
     </div>
-    @if (barbearia.imagens.length > 3) {
-      <button type="button" class="ver-fotos" (click)="mostrarTodasFotos = !mostrarTodasFotos">
-        {{ mostrarTodasFotos ? 'Mostrar menos fotos' : 'Ver todas as fotos' }}
-      </button>
-    }
+
     <div class="detalhe">
       <div class="conteudo">
-        @if (confirmado) {
-          <p class="sucesso" role="status">{{ mensagem }}</p>
+        @if (modoLeitura) {
+          <p>Você está em modo de leitura como parceiro. Agendamentos e avaliações estão disponíveis apenas para clientes.</p>
+          <h2>Barbeiros</h2>
+          @for (profissional of barbeirosAtivos; track profissional.id) {
+            <p>{{ profissional.nome }}</p>
+          }
+          <h2 id="servicos">Serviços e pacotes</h2>
+          @for (servico of servicosAtivos; track servico.id) {
+            <p>{{ servico.nome }} · {{ servico.duracaoMinutos }} min · R$ {{ servico.preco.toFixed(2).replace('.', ',') }}</p>
+          }
+        } @else if (confirmado) {
           <a routerLink="/explorar">Buscar outras barbearias</a>
         } @else {
-          <h2>Barbeiro</h2>
+          <p>Para agendar, escolha o barbeiro, depois o serviço, a data e o horário.</p>
+          <h2>1. Barbeiro</h2>
           <div class="chips">
             @for (profissional of barbeirosAtivos; track profissional.id) {
               <button type="button" class="chip" [class.ativo]="profissional.id === profissionalId" (click)="escolherProfissional(profissional.id)">
@@ -40,11 +54,12 @@
             }
           </div>
 
-          <h2 id="servicos">Serviços</h2>
+          <h2 id="servicos">2. Serviços</h2>
+          @if (profissionalId === null) { <p>Escolha um barbeiro para liberar os serviços.</p> }
           <div class="chips">
             @for (servico of servicosIndividuais; track servico.id) {
-              <button type="button" class="chip" [class.ativo]="servicoIds.includes(servico.id)" (click)="alternarServico(servico.id)">
-                {{ servico.nome }} · {{ servico.duracaoMinutos }} min · R$ {{ servico.preco.toFixed(2).replace('.', ',') }}
+              <button type="button" class="chip" [disabled]="profissionalId === null || servicoIncluidoEmPacote(servico.id)" [class.ativo]="servicoIds.includes(servico.id)" (click)="alternarServico(servico.id)">
+                {{ servico.nome }} · {{ servico.duracaoMinutos }} min · R$ {{ servico.preco.toFixed(2).replace('.', ',') }}{{ servicoIncluidoEmPacote(servico.id) ? ' · incluso no pacote' : '' }}
               </button>
             } @empty {
               <p>Nenhum serviço individual disponível.</p>
@@ -55,25 +70,26 @@
             <h2>Pacotes</h2>
             <div class="chips">
               @for (pacote of pacotesAtivos; track pacote.id) {
-                <button type="button" class="chip" [class.ativo]="servicoIds.includes(pacote.id)" (click)="alternarServico(pacote.id)">
+                <button type="button" class="chip" [disabled]="profissionalId === null" [class.ativo]="servicoIds.includes(pacote.id)" (click)="alternarServico(pacote.id)">
                   {{ pacote.nome }} · {{ pacote.duracaoMinutos }} min · R$ {{ pacote.preco.toFixed(2).replace('.', ',') }}
                 </button>
               }
             </div>
           }
 
-          <h2>Data</h2>
+          <h2>3. Data</h2>
+          @if (servicoIds.length === 0) { <p>Escolha um serviço para liberar as datas.</p> }
           <div class="seletor-dias">
-            <button type="button" class="chip seta" [disabled]="deslocamento === 0" (click)="mudarPeriodo(-3)" aria-label="Dias anteriores">&lsaquo;</button>
+            <button type="button" class="chip seta" [disabled]="servicoIds.length === 0 || deslocamento === 0" (click)="mudarPeriodo(-3)" aria-label="Dias anteriores">&lsaquo;</button>
             @for (dia of dias; track dia) {
-              <button type="button" class="chip" [class.ativo]="dia === data" (click)="escolherDia(dia)">{{ rotuloDia(dia) }}</button>
+              <button type="button" class="chip" [disabled]="servicoIds.length === 0" [class.ativo]="dia === data" (click)="escolherDia(dia)">{{ rotuloDia(dia) }}</button>
             }
-            <button type="button" class="chip seta" (click)="mudarPeriodo(3)" aria-label="Próximos dias">&rsaquo;</button>
+            <button type="button" class="chip seta" [disabled]="servicoIds.length === 0" (click)="mudarPeriodo(3)" aria-label="Próximos dias">&rsaquo;</button>
           </div>
 
-          <h2>Horários</h2>
-          @if (profissionalId === null || servicoIds.length === 0) {
-            <p>Escolha barbeiro e serviço para ver os horários.</p>
+          <h2>4. Horários</h2>
+          @if (!data) {
+            <p>Escolha uma data para ver os horários.</p>
           } @else if (horarios.length > 0) {
             <div class="horarios">
               @for (horario of horarios; track horario) {
@@ -88,22 +104,76 @@
         @if (carregando) {
           <p>Carregando...</p>
         }
-        @if (mensagem && !confirmado) {
-          <p class="aviso" role="alert">{{ mensagem }}</p>
+        @if (mensagem && !confirmado && !entrandoNoCheckout) {
+          <p class="aviso" role="status">{{ mensagem }}</p>
         }
         <section id="avaliacoes" class="sobre">
           <h2>Avaliações</h2>
-          <p>As avaliações ainda não estão disponíveis.</p>
+          @if (previa && !barbearia.adsStatus) {
+            <p>As avaliações estarão disponíveis quando o anúncio for publicado.</p>
+          } @else if (carregandoAvaliacoes) {
+            <p>Carregando avaliações...</p>
+          } @else if (avaliacoes.length) {
+            <p><strong>★ {{ mediaAvaliacoes }}/5</strong> · {{ avaliacoes.length }} avaliação(ões)</p>
+            @for (avaliacao of avaliacoes; track avaliacao.id) {
+              <article class="avaliacao">
+                <strong>{{ avaliacao.autor }}</strong>
+                <span class="estrelas" [attr.aria-label]="avaliacao.nota + ' de 5 estrelas'">{{ '★'.repeat(avaliacao.nota) }}{{ '☆'.repeat(5 - avaliacao.nota) }}</span>
+                <time>{{ avaliacao.criadaEm | date:'dd/MM/yyyy' }}</time>
+                <span>Barbeiro: {{ avaliacao.profissional }}</span>
+                <p>{{ avaliacao.comentario }}</p>
+              </article>
+            }
+          } @else if (erroAvaliacoes) {
+            <p>Não foi possível carregar as avaliações.</p>
+            <button type="button" (click)="carregarAvaliacoes()">Tentar novamente</button>
+          } @else {
+            <p>Seja o primeiro a avaliar a {{ barbearia.nome }}.</p>
+          }
+          @if (!modoLeitura) {
+          <div class="avaliar" [class.form-bloqueado]="!usuarioLogado">
+            <form (ngSubmit)="avaliar()">
+              <fieldset [disabled]="!usuarioLogado || enviandoAvaliacao">
+                <legend>Deixe sua avaliação</legend>
+                <label>Barbeiro
+                  <select name="profissionalAvaliacao" [(ngModel)]="profissionalAvaliacaoId" required>
+                    <option [ngValue]="null">Selecione o barbeiro</option>
+                    @for (profissional of barbeirosAtivos; track profissional.id) {
+                      <option [ngValue]="profissional.id">{{ profissional.nome }}</option>
+                    }
+                  </select>
+                </label>
+                <div class="notas">
+                  @for (estrela of [1, 2, 3, 4, 5]; track estrela) {
+                    <label>
+                      <input type="radio" name="nota" [value]="estrela" [(ngModel)]="nota" />
+                      <span [class.selecionada]="estrela <= nota" [attr.aria-label]="estrela + ' estrela(s)'">★</span>
+                    </label>
+                  }
+                </div>
+                <label>Comentário
+                  <textarea name="comentario" [(ngModel)]="comentario" maxlength="500" required></textarea>
+                </label>
+                <button type="submit">Enviar avaliação</button>
+              </fieldset>
+            </form>
+            @if (!usuarioLogado) {
+              <div class="aviso-login"><strong>Entre na sua conta para avaliar.</strong><a routerLink="/cliente/entrar">Entrar</a></div>
+            }
+          </div>
+          @if (mensagemAvaliacao) { <p role="status">{{ mensagemAvaliacao }}</p> }
+          }
         </section>
         <section id="sobre" class="sobre">
           <h2>Sobre</h2>
           <p>{{ barbearia.descricao || 'Esta barbearia ainda não adicionou uma descrição.' }}</p>
           <p><strong>Endereço:</strong> {{ barbearia.endereco }} · <a [href]="rotaMaps" target="_blank" rel="noopener noreferrer">Como chegar</a></p>
+          <iframe class="mapa" [src]="mapaEmbed" title="Localização da barbearia no Google Maps" referrerpolicy="no-referrer"></iframe>
           <p><strong>Funcionamento:</strong> {{ barbearia.horaAbertura }} às {{ barbearia.horaFechamento }}</p>
         </section>
       </div>
 
-      @if (!confirmado) {
+      @if (!confirmado && !modoLeitura) {
         <aside class="resumo">
           <h2>{{ barbearia.nome }}</h2>
           <p>{{ barbearia.endereco }}</p>
@@ -128,33 +198,7 @@
             <strong>R$ {{ valorTotal.toFixed(2).replace('.', ',') }}</strong>
           </p>
 
-          @if (!entrandoNoCheckout || clienteLogado) {
-            <button type="button" [disabled]="!podeAgendar || carregando" (click)="confirmar()">Agendar</button>
-          }
-
-          @if (entrandoNoCheckout && !clienteLogado) {
-            <div class="checkout-auth">
-              <h3>Finalize seu agendamento</h3>
-              <div class="chips">
-                <button type="button" class="chip" [class.ativo]="!modoCadastroCheckout" (click)="modoCadastroCheckout = false">Já tenho conta</button>
-                <button type="button" class="chip" [class.ativo]="modoCadastroCheckout" (click)="modoCadastroCheckout = true">Criar conta</button>
-              </div>
-              <form (ngSubmit)="enviarAutenticacao()">
-                @if (modoCadastroCheckout) {
-                  <label>Nome <input name="nome" [(ngModel)]="nomeCheckout" required /></label>
-                  <label>Telefone <input name="telefone" [(ngModel)]="telefoneCheckout" required /></label>
-                }
-                <label>E-mail <input name="email" type="email" [(ngModel)]="emailCheckout" [readonly]="codigoEnviado" required /></label>
-                @if (codigoEnviado) {
-                  <label>Código de 4 dígitos
-                    <input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{4}" maxlength="4" [(ngModel)]="codigoCheckout" required />
-                  </label>
-                  <button type="button" class="acao-secundaria" (click)="trocarEmailCheckout()">Trocar e-mail</button>
-                }
-                <button type="submit" [disabled]="carregando">{{ codigoEnviado ? (modoCadastroCheckout ? 'Criar conta e agendar' : 'Entrar e agendar') : 'Enviar código' }}</button>
-              </form>
-            </div>
-          }
+          <button type="button" [disabled]="!podeAgendar || carregando" (click)="confirmar()">Agendar</button>
         </aside>
       }
     </div>
@@ -162,5 +206,37 @@
     <p>Carregando...</p>
   } @else if (mensagem) {
     <p class="aviso" role="alert">{{ mensagem }}</p>
+    <a routerLink="/explorar">Voltar para a busca</a>
   }
 </main>
+@if (entrandoNoCheckout && !clienteLogado && !modoLeitura) {
+  <app-modal titulo="Finalize seu agendamento" tituloId="titulo-checkout" (fechado)="entrandoNoCheckout = false">
+    <div class="checkout-auth">
+      <div class="chips">
+        <button type="button" class="chip" [class.ativo]="!modoCadastroCheckout" (click)="escolherModoCheckout(false)">Já tenho conta</button>
+        <button type="button" class="chip" [class.ativo]="modoCadastroCheckout" (click)="escolherModoCheckout(true)">Criar conta</button>
+      </div>
+      <form (ngSubmit)="enviarAutenticacao()">
+        @if (modoCadastroCheckout) {
+          <label>Nome <input name="nome" [(ngModel)]="nomeCheckout" required /></label>
+          <label>Telefone <input name="telefone" [(ngModel)]="telefoneCheckout" required /></label>
+        }
+        <label>E-mail <input name="email" type="email" [(ngModel)]="emailCheckout" [readonly]="codigoEnviado" required /></label>
+        @if (codigoEnviado) {
+          <label>Código de 4 dígitos
+            <input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{4}" maxlength="4" [(ngModel)]="codigoCheckout" required />
+          </label>
+          <button type="button" class="acao-secundaria" (click)="trocarEmailCheckout()">Trocar e-mail</button>
+        }
+        @if (mensagem) { <p class="aviso" role="alert">{{ mensagem }}</p> }
+        <button type="submit" [disabled]="carregando">{{ codigoEnviado ? (modoCadastroCheckout ? 'Criar conta e agendar' : 'Entrar e agendar') : 'Enviar código' }}</button>
+      </form>
+    </div>
+  </app-modal>
+}
+@if (alertaAberto) {
+  <app-modal [titulo]="alertaSucesso ? 'Agendamento confirmado' : 'Atenção'" [tipo]="alertaSucesso ? 'sucesso' : 'erro'" tituloId="titulo-alerta" (fechado)="alertaAberto = false">
+    <p class="modal-mensagem" role="status">{{ mensagem }}</p>
+    <button class="modal-acao" type="button" (click)="alertaAberto = false">Entendi</button>
+  </app-modal>
+}

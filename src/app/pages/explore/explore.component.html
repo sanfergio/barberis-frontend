@@ -7,7 +7,7 @@
     <div class="busca">
       <input type="search" name="termo" placeholder="Buscar por nome ou endereço" [(ngModel)]="termo" />
       <button type="button" class="chip" (click)="filtroAberto = !filtroAberto">Filtros</button>
-      <button type="button" class="chip" (click)="localizar()">{{ latitude !== null ? 'Sua localização' : 'Localização
+      <button type="button" class="chip" [disabled]="localizando" (click)="localizar()">{{ latitude !== null ? 'Sua localização' : 'Localização
         desativada' }}</button>
     </div>
     @if (filtroAberto) {
@@ -20,32 +20,60 @@
     }
   </div>
 
-  @if (carregando) {
+  @if (localizando) {
+  <p>Obtendo sua localização...</p>
+  } @else if (carregando) {
   <p>Carregando...</p>
   }
+  @if (mensagemLocalizacao) {
+  <p>{{ mensagemLocalizacao }}</p>
+  }
+  @if (erroBusca) {
+  <p class="aviso" role="alert">{{ erroBusca }} @if (raioKm !== null && raioKm > 0) { <button type="button" (click)="buscar()">Tentar novamente</button> }</p>
+  }
   @if (mensagem) {
-  <p class="aviso" role="alert">{{ mensagem }}</p>
+  <app-modal [titulo]="mensagemSucesso ? 'Tudo certo' : 'Atenção'" [tipo]="mensagemSucesso ? 'sucesso' : 'erro'" tituloId="alerta-explorar" (fechado)="mensagem = ''; mensagemSucesso = false">
+    <p class="modal-mensagem" role="status">{{ mensagem }}</p>
+    <button class="modal-acao" type="button" (click)="mensagem = ''; mensagemSucesso = false">Entendi</button>
+  </app-modal>
   }
 
   <ul class="grade-barbearias">
     @for (barbearia of barbeariasFiltradas; track barbearia.id) {
     <li>
       <a class="card" [routerLink]="['/barbearias', barbearia.nickname]">
-        <span class="capa">{{ barbearia.nome.charAt(0) }}</span>
+        <span class="capa">
+          @if (barbearia.fotoPerfil) {
+            <img [src]="barbearia.fotoPerfil" [alt]="'Foto de ' + barbearia.nome" />
+          } @else {
+            {{ barbearia.nome.charAt(0) }}
+          }
+        </span>
         <span class="card-corpo">
           <strong>{{ barbearia.nome }}</strong>
           <span>&#64;{{ barbearia.nickname }}</span>
           <span>{{ barbearia.endereco }}</span>
           <span>{{ barbearia.quantidadeBarbeiros }} barbeiro(s)</span>
+          @if (barbearia.quantidadeAvaliacoes > 0 && barbearia.mediaAvaliacoes !== null) {
+            <span class="avaliacao">★ {{ barbearia.mediaAvaliacoes.toFixed(1).replace('.', ',') }}/5 · {{ barbearia.quantidadeAvaliacoes }} avaliação(ões)</span>
+          } @else {
+            <span>Sem avaliações ainda</span>
+          }
           @if (barbearia.distanciaKm !== null) {
-          <span class="distancia">{{ barbearia.distanciaKm.toFixed(1) }} km de você</span>
+          <span class="distancia">Aproximadamente {{ barbearia.distanciaKm.toFixed(1) }} km de você em linha reta</span>
           }
         </span>
       </a>
     </li>
     } @empty {
-    @if (!carregando) {
-    <p>Nenhuma barbearia encontrada neste raio.</p>
+    @if (!localizando && !carregando && !erroBusca) {
+    @if (barbearias.length > 0) {
+    <p>Nenhuma barbearia encontrada para sua busca.</p>
+    } @else if (latitude !== null && longitude !== null) {
+    <p>Nenhuma barbearia encontrada perto de você neste raio.</p>
+    } @else {
+    <p>Nenhuma barbearia disponível.</p>
+    }
     }
     }
   </ul>
@@ -53,15 +81,20 @@
   @if (clienteLogado) {
   <section id="meus-agendamentos">
     <h2>Meus agendamentos</h2>
+    @if (erroAgendamentos) {
+      <p class="aviso" role="alert">{{ erroAgendamentos }}</p>
+      <button type="button" (click)="carregarMeusAgendamentos()">Tentar novamente</button>
+    } @else {
     @for (agendamento of meusAgendamentos; track agendamento.id) {
     <div class="agendamento">
       <span>{{ nomesServicos(agendamento) }} com {{ agendamento.profissionalNome }} em {{
         agendamento.dataHoraInicio.slice(0, 10) }} às {{ hora(agendamento.dataHoraInicio) }}</span>
       <button type="button" (click)="iniciarRemarcacao(agendamento)">Remarcar</button>
-      <button type="button" (click)="cancelarAgendamento(agendamento)">Cancelar</button>
+      <button type="button" (click)="cancelamento = agendamento">Cancelar</button>
     </div>
     } @empty {
     <p>Nenhum agendamento futuro.</p>
+    }
     }
   </section>
 
@@ -79,6 +112,7 @@
       </button>
       }
     </div>
+    @if (mensagemHorarios) { <p class="aviso" role="status">{{ mensagemHorarios }}</p> }
     <button type="button" [disabled]="carregando || !horarioSelecionado" (click)="confirmarRemarcacao()">Confirmar
       remarcação</button>
     <button type="button" (click)="cancelarRemarcacao()">Desistir</button>
@@ -86,3 +120,18 @@
   }
   }
 </main>
+@if (avisoSemBarbearias) {
+  <app-modal titulo="Nenhuma barbearia por perto" tipo="erro" tituloId="sem-barbearias" (fechado)="avisoSemBarbearias = false">
+    <p class="modal-mensagem">Não encontramos barbearias neste raio. Você pode aumentar a distância nos filtros.</p>
+    <button class="modal-acao" type="button" (click)="avisoSemBarbearias = false">Entendi</button>
+  </app-modal>
+}
+@if (cancelamento; as agendamento) {
+  <app-modal titulo="Cancelar agendamento?" tipo="perigo" tituloId="confirmar-cancelamento" (fechado)="cancelamento = null">
+    <p class="modal-mensagem">Deseja cancelar o agendamento de {{ nomesServicos(agendamento) }} com {{ agendamento.profissionalNome }}?</p>
+    <div class="modal-acoes">
+      <button class="modal-secundario" type="button" (click)="cancelamento = null">Voltar</button>
+      <button class="modal-perigo" type="button" (click)="cancelarAgendamento(agendamento)">Sim, cancelar</button>
+    </div>
+  </app-modal>
+}

@@ -13,6 +13,16 @@ body {
   background: var(--branco);
 }
 
+.app-layout:not(.landing) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-layout:not(.landing) > router-outlet + * {
+  flex: 1;
+}
+
 h1,
 h2,
 h3,
@@ -118,6 +128,25 @@ label {
 .sucesso {
   color: #15803d;
 }
+
+.modal-mensagem {
+  margin: 0 0 1.5rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.modal-acao,
+.modal-perigo,
+.modal-secundario {
+  min-height: 48px;
+  font-weight: 600;
+}
+
+.modal-acao { width: 100%; }
+.modal-acoes { display: flex; gap: .75rem; }
+.modal-acoes button { flex: 1; }
+.modal-perigo { background: #cf2333; }
+.modal-secundario { background: white; color: var(--azul-escuro); border: 1px solid #cbd5e1; }
 
 .preferencias-cookies {
   background: transparent;

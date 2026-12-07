@@ -44,11 +44,16 @@ Para usar outra porta: `npx ng serve --port 4300`.
 - O painel está dividido em `/partner/painel/agenda`, `/partner/painel/barbeiros`, `/partner/painel/pagina`, `/partner/painel/feedbacks`, `/partner/painel/servicos` e `/partner/painel/pacotes`. Feedbacks ainda não estão disponíveis.
 - Em Barbeiros, o parceiro pode editar nomes ou remover profissionais sem agendamentos confirmados futuros ou em andamento. A remoção preserva o histórico.
 - Em Página, o nome pode ser alterado e o endereço é preenchido pelo ViaCEP. O backend usa a BrasilAPI para obter coordenadas aproximadas pelo CEP, não pelo número. Sem coordenadas disponíveis, o endereço não é salvo.
+- Em Página, envie até cinco fotos PNG, JPG/JPEG ou WebP de até 5 MB e escolha a foto de perfil exibida no painel e na busca. Fotos podem ser removidas para abrir espaço.
 - Serviços e pacotes podem ser editados ou removidos em suas respectivas páginas. Um serviço usado em pacote ativo não pode ser removido até que o pacote seja alterado ou removido.
 - O anúncio só aparece para clientes após cadastrar endereço validado, foto, barbeiro e serviço ativo. Endereços existentes precisam ser confirmados novamente após a migração.
+- No painel, **Visualizar meu anúncio** abre uma prévia privada em modo de leitura, inclusive antes da publicação.
 - Clientes entram em `/cliente/entrar`, cadastram-se em `/cliente/cadastro` e acessam a busca em `/explorar`.
+- A busca usa a localização atual do dispositivo quando autorizada. As distâncias são aproximadas, em linha reta, pois a posição da barbearia é obtida pelo CEP; sem localização, a lista é exibida sem distâncias.
 - Os endereços antigos `/painel` e `/barbeiro/entrar` ou `/barbeiro/cadastro` redirecionam para a área de parceiros.
-- Na primeira visita é apresentada uma escolha sobre armazenamento opcional. A sessão e a preferência usam armazenamento necessário; atualmente não há cookies opcionais. Caso sejam incluídos, informe suas finalidades e solicite nova escolha antes de ativá-los.
+- No anúncio, o agendamento segue a ordem barbeiro, serviço, data e horário. Serviços incluídos em um pacote selecionado não podem ser adicionados novamente. As avaliações são públicas; clientes autenticados escolhem um barbeiro e enviam nota e comentário. Parceiros podem visualizar anúncios em modo de leitura.
+- Falhas de carregamento aparecem na própria página, com opção de tentar novamente quando disponível. Confirmações e resultados de ações importantes aparecem em modal.
+- Na primeira visita é apresentada uma escolha sobre armazenamento opcional, guardada no navegador. O mapa do Google é carregado automaticamente no anúncio e pode receber dados e utilizar cookies independentemente dessa escolha.
 
 ## Build de produção
 

@@ -36,6 +36,23 @@ describe('Agenda do parceiro', () => {
     ]);
   }
 
+  it('envia arquivo e atualiza a foto de perfil pelo painel', () => {
+    component.barbearia = { id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Centro', latitude: 0, longitude: 0 };
+    const arquivo = new File(['imagem'], 'foto.png', { type: 'image/png' });
+    component.novaImagem = arquivo;
+    component.adicionarImagem(document.createElement('input'));
+    const upload = http.expectOne('/api/barbearias/1/imagens/upload');
+    expect(upload.request.body.get('arquivo')).toBe(arquivo);
+    upload.flush(null);
+    const detalhe = { id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Centro', descricao: '', horaAbertura: '09:00', horaFechamento: '19:00', imagens: [], fotos: [], barbeiros: [], servicos: [] };
+    http.expectOne('/api/barbearias/minhas/1').flush(detalhe);
+    component.definirImagemPrincipal(9);
+    const principal = http.expectOne('/api/barbearias/1/imagens/9/principal');
+    expect(principal.request.method).toBe('PUT');
+    principal.flush(null);
+    http.expectOne('/api/barbearias/minhas/1').flush(detalhe);
+  });
+
   it('consulta agendamentos e bloqueios ao selecionar um dia', () => {
     component.selecionarDia('2027-01-05');
     responderAgenda();
@@ -52,7 +69,7 @@ describe('Agenda do parceiro', () => {
     http.expectOne('/api/barbearias/minhas/1').flush({
       id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Centro',
       descricao: '', horaAbertura: '09:00', horaFechamento: '19:00',
-      imagens: [], barbeiros: [{ id: 7, nome: 'Carlos' }], servicos: []
+      imagens: [], fotos: [], barbeiros: [{ id: 7, nome: 'Carlos' }], servicos: []
     });
     fixture.componentInstance.profissionalId = 7;
     fixture.componentInstance.data = '2027-01-01';
@@ -134,7 +151,7 @@ describe('Agenda do parceiro', () => {
     Object.defineProperty(fixture.componentInstance, 'secao', { value: 'pagina' });
     fixture.detectChanges();
     http.expectOne('/api/barbearias/minhas').flush([{ id: 1, nome: 'Barbearia' }]);
-    http.expectOne('/api/barbearias/minhas/1').flush({ id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Antigo', descricao: 'Descrição', horaAbertura: '09:00', horaFechamento: '19:00', imagens: [], barbeiros: [], servicos: [] });
+    http.expectOne('/api/barbearias/minhas/1').flush({ id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Antigo', descricao: 'Descrição', horaAbertura: '09:00', horaFechamento: '19:00', imagens: [], fotos: [], barbeiros: [], servicos: [] });
     fixture.detectChanges();
     const botoes: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
     botoes.find(botao => botao.textContent?.includes('Alterar endereço'))!.click();
@@ -286,7 +303,7 @@ describe('Agenda do parceiro', () => {
     http.expectOne('/api/barbearias/minhas/1').flush({
       id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Endereço anterior',
       enderecoValidado: false, adsStatus: false, descricao: 'Descrição',
-      horaAbertura: '09:00', horaFechamento: '19:00', imagens: [], barbeiros: [], servicos: []
+      horaAbertura: '09:00', horaFechamento: '19:00', imagens: [], fotos: [], barbeiros: [], servicos: []
     });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Confirme o CEP e o número abaixo');

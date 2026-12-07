@@ -11,8 +11,9 @@ import { papelGuard, publicoGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   { path: '', component: LandingComponent, canActivate: [publicoGuard] },
-  { path: 'explorar', component: ExploreComponent, canActivate: [publicoGuard] },
-  { path: 'barbearias/:nickname', component: BarbershopComponent, canActivate: [publicoGuard] },
+  { path: 'explorar', component: ExploreComponent },
+  { path: 'barbearias/:nickname', component: BarbershopComponent },
+  { path: 'partner/anuncio/:id', component: BarbershopComponent, canActivate: [papelGuard('Barbeiro')], data: { previa: true } },
   { path: 'partner', pathMatch: 'full', redirectTo: '/partner/painel/agenda' },
   { path: 'partner/painel', pathMatch: 'full', redirectTo: '/partner/painel/agenda' },
   { path: 'partner/painel/agenda', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'agenda' } },

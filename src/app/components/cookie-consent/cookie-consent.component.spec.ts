@@ -24,4 +24,15 @@ describe('Preferências de cookies', () => {
     fixture.destroy();
     outro.destroy();
   });
+
+  it('mantém o aviso fechado depois de aceitar e reconstruir o componente', () => {
+    const primeiraVisita = TestBed.createComponent(CookieConsentComponent);
+    primeiraVisita.componentInstance.escolher('aceitar');
+    primeiraVisita.destroy();
+    const proximaVisita = TestBed.createComponent(CookieConsentComponent);
+    proximaVisita.detectChanges();
+    expect(proximaVisita.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+    expect(localStorage.getItem('barberis.cookies')).toBe('aceitar');
+    proximaVisita.destroy();
+  });
 });

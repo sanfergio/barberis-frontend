@@ -4,6 +4,7 @@ import { timeout } from 'rxjs';
 import {
   Agendamento,
   AgendamentoRequest,
+  Avaliacao,
   Barbearia,
   BarbeariaDetalhe,
   BarbeariaPerfilRequest,
@@ -12,7 +13,6 @@ import {
   Bloqueio,
   BloqueioRequest,
   CancelarAgendamentoRequest,
-  ImagemRequest,
   Profissional,
   ProfissionalRequest,
   RemarcarAgendamentoRequest,
@@ -31,7 +31,7 @@ export class BarbershopApiService {
     if (latitude !== null && longitude !== null) {
       params = params.set('latitude', latitude).set('longitude', longitude);
     }
-    return this.http.get<BarbeariaResumo[]>('/api/barbearias', { params }).pipe(timeout(TEMPO_LIMITE_MS));
+    return this.http.get<BarbeariaResumo[]>('/api/barbearias', { params }).pipe(timeout(15000));
   }
 
   detalhar(id: number) {
@@ -48,6 +48,14 @@ export class BarbershopApiService {
 
   minhasBarbearias() {
     return this.http.get<Barbearia[]>('/api/barbearias/minhas').pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  avaliacoes(barbeariaId: number) {
+    return this.http.get<Avaliacao[]>(`/api/barbearias/${barbeariaId}/avaliacoes`).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  avaliar(barbeariaId: number, profissionalId: number, nota: number, comentario: string) {
+    return this.http.post<Avaliacao>(`/api/barbearias/${barbeariaId}/avaliacoes`, { profissionalId, nota, comentario }).pipe(timeout(TEMPO_LIMITE_MS));
   }
 
   criarBarbearia(request: BarbeariaRequest) {
@@ -82,8 +90,18 @@ export class BarbershopApiService {
     return this.http.put<void>(`/api/barbearias/${barbeariaId}`, request).pipe(timeout(15000));
   }
 
-  adicionarImagem(barbeariaId: number, request: ImagemRequest) {
-    return this.http.post<void>(`/api/barbearias/${barbeariaId}/imagens`, request).pipe(timeout(TEMPO_LIMITE_MS));
+  adicionarImagem(barbeariaId: number, arquivo: File) {
+    const dados = new FormData();
+    dados.append('arquivo', arquivo);
+    return this.http.post<void>(`/api/barbearias/${barbeariaId}/imagens/upload`, dados).pipe(timeout(60000));
+  }
+
+  definirImagemPrincipal(barbeariaId: number, imagemId: number) {
+    return this.http.put<void>(`/api/barbearias/${barbeariaId}/imagens/${imagemId}/principal`, {}).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  removerImagem(barbeariaId: number, imagemId: number) {
+    return this.http.delete<void>(`/api/barbearias/${barbeariaId}/imagens/${imagemId}`).pipe(timeout(60000));
   }
 
   horariosDisponiveis(profissionalId: number, data: string, servicoIds: number[]) {

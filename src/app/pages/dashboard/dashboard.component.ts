@@ -25,6 +25,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   detalhe: BarbeariaDetalhe | null = null;
   carregando = false;
   mensagem = '';
+  mensagemSucesso = false;
   erroCarregamento = '';
 
   nova = { nome: '', nickname: '', endereco: '' };
@@ -36,7 +37,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   servicoEditandoId: number | null = null;
   salvandoServico = false;
   perfil: BarbeariaPerfilRequest = { nome: '', nickname: '', descricao: '', endereco: '', horaAbertura: '09:00', horaFechamento: '19:00' };
-  novaImagem = '';
+  novaImagem: File | null = null;
+  salvandoImagem = false;
   alterandoEndereco = false;
   endereco = { cep: '', logradouro: '', bairro: '', cidade: '', uf: '', numero: '', complemento: '' };
   cepValidado = '';
@@ -117,7 +119,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: () => {
         this.salvandoProfissional = false;
         this.barbeiroEditandoId = null;
-        this.mensagem = 'Barbeiro atualizado.';
+        this.informarSucesso('Barbeiro atualizado.');
         this.carregarDetalhe();
       },
       error: (erro: unknown) => this.falharProfissional(erro, 'Não foi possível atualizar o barbeiro.')
@@ -133,7 +135,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: () => {
         this.salvandoProfissional = false;
         this.barbeiroEditandoId = null;
-        this.mensagem = 'Barbeiro removido.';
+        this.informarSucesso('Barbeiro removido.');
         this.carregarDetalhe();
       },
       error: (erro: unknown) => this.falharProfissional(erro, 'Não foi possível remover o barbeiro.')
@@ -147,7 +149,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.api.adicionarProfissional(this.barbearia.id, { nome: this.novoBarbeiro.trim() }).subscribe({
       next: () => {
         this.novoBarbeiro = '';
-        this.mensagem = 'Barbeiro adicionado.';
+        this.informarSucesso('Barbeiro adicionado.');
         this.carregarDetalhe();
       },
       error: () => this.falhar('Não foi possível adicionar o barbeiro.')
@@ -194,7 +196,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     acao.subscribe({
       next: () => {
         this.salvandoServico = false;
-        this.mensagem = this.servicoEditandoId === null ? 'Item adicionado.' : 'Item atualizado.';
+        this.informarSucesso(this.servicoEditandoId === null ? 'Item adicionado.' : 'Item atualizado.');
         this.cancelarEdicaoServico();
         this.carregarDetalhe();
       },
@@ -214,7 +216,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: () => {
         this.salvandoServico = false;
         if (this.servicoEditandoId === servico.id) this.cancelarEdicaoServico();
-        this.mensagem = 'Item removido.';
+        this.informarSucesso('Item removido.');
         this.carregarDetalhe();
       },
       error: (erro: unknown) => {
@@ -237,7 +239,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       : {};
     this.api.atualizarPerfil(this.barbearia.id, { ...this.perfil, endereco, ...dadosEndereco }).subscribe({
       next: () => {
-        this.mensagem = 'Perfil atualizado.';
+        this.informarSucesso('Perfil atualizado.');
         this.alterandoEndereco = false;
         this.limparEndereco();
         this.carregarDetalhe();
@@ -305,18 +307,60 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.mensagemCep = '';
   }
 
-  adicionarImagem(): void {
-    if (!this.barbearia || !this.novaImagem.trim()) {
+  selecionarImagem(evento: Event): void {
+    this.novaImagem = (evento.target as HTMLInputElement).files?.item(0) ?? null;
+  }
+
+  adicionarImagem(campo: HTMLInputElement): void {
+    if (!this.barbearia || !this.novaImagem || this.salvandoImagem) {
       return;
     }
-    const ordem = (this.detalhe?.imagens.length ?? 0) + 1;
-    this.api.adicionarImagem(this.barbearia.id, { url: this.novaImagem.trim(), ordem }).subscribe({
+    this.salvandoImagem = true;
+    this.api.adicionarImagem(this.barbearia.id, this.novaImagem).subscribe({
       next: () => {
-        this.novaImagem = '';
-        this.mensagem = 'Imagem adicionada.';
+        this.salvandoImagem = false;
+        this.novaImagem = null;
+        campo.value = '';
+        this.informarSucesso('Imagem adicionada.');
         this.carregarDetalhe();
       },
-      error: () => this.falhar('Não foi possível adicionar a imagem.')
+      error: (erro: unknown) => {
+        this.salvandoImagem = false;
+        this.falhar(this.mensagemDaApi(erro, 'Não foi possível adicionar a imagem.'));
+      }
+    });
+  }
+
+  definirImagemPrincipal(imagemId: number): void {
+    if (!this.barbearia || this.salvandoImagem) return;
+    this.salvandoImagem = true;
+    this.api.definirImagemPrincipal(this.barbearia.id, imagemId).subscribe({
+      next: () => {
+        this.salvandoImagem = false;
+        this.informarSucesso('Foto de perfil atualizada.');
+        this.carregarDetalhe();
+      },
+      error: (erro: unknown) => {
+        this.salvandoImagem = false;
+        this.falhar(this.mensagemDaApi(erro, 'Não foi possível atualizar a foto de perfil.'));
+      }
+    });
+  }
+
+  removerImagem(imagemId: number): void {
+    if (!this.barbearia || this.salvandoImagem || !confirm('Remover esta foto?')) return;
+    this.salvandoImagem = true;
+    this.api.removerImagem(this.barbearia.id, imagemId).subscribe({
+      next: () => {
+        this.salvandoImagem = false;
+        this.informarSucesso('Foto removida.');
+        this.carregarDetalhe();
+      },
+      error: (erro: unknown) => {
+        this.salvandoImagem = false;
+        this.falhar(this.mensagemDaApi(erro, 'Não foi possível remover a foto.'));
+        this.carregarDetalhe();
+      }
     });
   }
 
@@ -354,6 +398,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.agendamentos = [];
     this.bloqueios = [];
     this.agendaFalhou = false;
+    this.mensagemSucesso = false;
     this.mensagem = '';
     if (this.profissionalId === null || !this.data) {
       this.carregandoAgenda = false;
@@ -372,6 +417,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       error: () => {
         this.carregandoAgenda = false;
         this.agendaFalhou = true;
+        this.mensagemSucesso = false;
         this.mensagem = 'Não foi possível carregar a agenda e os bloqueios.';
       }
     });
@@ -399,6 +445,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.salvandoBloqueio = false;
         this.motivoBloqueio = '';
         this.consultarAgenda();
+        this.informarSucesso('Bloqueio adicionado.');
       },
       error: (erro: unknown) => {
         this.salvandoBloqueio = false;
@@ -415,6 +462,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: () => {
         this.salvandoBloqueio = false;
         this.consultarAgenda();
+        this.informarSucesso('Bloqueio removido.');
       },
       error: () => {
         this.salvandoBloqueio = false;
@@ -462,12 +510,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private falhar(mensagem: string): void {
     this.carregando = false;
+    this.mensagemSucesso = false;
     this.mensagem = mensagem;
   }
 
   private falharProfissional(erro: unknown, mensagem: string): void {
     this.salvandoProfissional = false;
+    this.mensagemSucesso = false;
     this.mensagem = this.mensagemDaApi(erro, mensagem);
+  }
+
+  private informarSucesso(mensagem: string): void {
+    this.mensagemSucesso = true;
+    this.mensagem = mensagem;
   }
 
   private mensagemDaApi(erro: unknown, mensagem: string): string {

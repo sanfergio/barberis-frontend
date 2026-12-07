@@ -38,8 +38,12 @@
 
   @if (barbearia && detalhe && !erroCarregamento) {
     <div class="identidade-barbearia">
+      @if (detalhe.imagens[0]) {
+        <img class="foto-perfil" [src]="detalhe.imagens[0]" [alt]="'Foto de perfil de ' + detalhe.nome" />
+      }
       <h2>{{ detalhe.nome }}</h2>
       <p>{{ detalhe.endereco }}</p>
+      <a [routerLink]="['/partner/anuncio', detalhe.id]">Visualizar meu anúncio</a>
       @if (detalhe.adsStatus) {
         <p>Seu anúncio está disponível para clientes.</p>
       } @else {
@@ -186,19 +190,28 @@
 
     <section class="cartao">
       <h2>Fotos</h2>
-      <ul>
-        @for (imagem of detalhe.imagens; track imagem) {
-          <li>{{ imagem }}</li>
+      <p>Adicione até 5 fotos PNG, JPG ou WebP de até 5 MB e escolha a foto de perfil.</p>
+      <ul class="lista-fotos">
+        @for (imagem of detalhe.fotos; track imagem.id) {
+          <li>
+            <img [src]="imagem.url" [alt]="'Foto de ' + detalhe.nome" />
+            @if (imagem.principal) {
+              <span>Foto de perfil</span>
+            } @else {
+              <button type="button" [disabled]="salvandoImagem" (click)="definirImagemPrincipal(imagem.id)">Definir como perfil</button>
+            }
+            <button type="button" [disabled]="salvandoImagem" (click)="removerImagem(imagem.id)">Remover foto</button>
+          </li>
         } @empty {
           <li>Nenhuma foto cadastrada.</li>
         }
       </ul>
-      <form (ngSubmit)="adicionarImagem()">
+      <form (ngSubmit)="adicionarImagem(arquivo)">
         <label>
-          URL da foto
-          <input name="novaImagem" type="url" [(ngModel)]="novaImagem" required />
+          Arquivo da foto
+          <input #arquivo name="novaImagem" type="file" accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp" (change)="selecionarImagem($event)" [disabled]="salvandoImagem || detalhe.fotos.length >= 5" required />
         </label>
-        <button type="submit">Adicionar foto</button>
+        <button type="submit" [disabled]="salvandoImagem || detalhe.fotos.length >= 5">Adicionar foto</button>
       </form>
     </section>
     }
@@ -293,7 +306,7 @@
     <p>Carregando...</p>
   }
   @if (mensagem) {
-    <p class="aviso" role="alert">{{ mensagem }}</p>
+    <p [class.sucesso]="mensagemSucesso" [class.aviso]="!mensagemSucesso" role="status">{{ mensagem }}</p>
   }
   <ng-template #camposEndereco>
     <label>

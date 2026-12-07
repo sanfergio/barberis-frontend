@@ -18,6 +18,7 @@
     @if (auth.sessao(); as sessao) {
       @if (sessao.papel === 'Barbeiro') {
         <a routerLink="/partner/painel" routerLinkActive="ativo" (click)="fecharMenu()">Painel</a>
+        <a routerLink="/explorar" routerLinkActive="ativo" (click)="fecharMenu()">Explorar anúncios</a>
       } @else if (areaParceiro) {
         <a class="link-entrar" routerLink="/partner/entrar" routerLinkActive="ativo" (click)="fecharMenu()">Entrar</a>
         <a class="botao-cta" routerLink="/partner/cadastro" routerLinkActive="ativo" (click)="fecharMenu()">Criar conta</a>
