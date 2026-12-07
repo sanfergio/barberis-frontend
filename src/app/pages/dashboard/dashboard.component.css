@@ -151,6 +151,17 @@ textarea:focus-visible {
   margin-top: 1rem;
 }
 
+.acoes-agenda {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.acoes-agenda button.ativo {
+  background: var(--azul-escuro);
+  color: #fff;
+}
+
 .mes {
   display: flex;
   justify-content: space-between;

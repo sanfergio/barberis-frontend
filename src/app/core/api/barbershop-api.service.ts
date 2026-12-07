@@ -134,6 +134,16 @@ export class BarbershopApiService {
     return this.http.get<Agendamento[]>('/api/agenda', { params }).pipe(timeout(TEMPO_LIMITE_MS));
   }
 
+  agendaSemana(profissionalId: number, data: string) {
+    const params = new HttpParams().set('profissionalId', profissionalId).set('data', data);
+    return this.http.get<Agendamento[]>('/api/agenda/semana', { params }).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  bloqueiosSemana(profissionalId: number, data: string) {
+    const params = new HttpParams().set('profissionalId', profissionalId).set('data', data);
+    return this.http.get<Bloqueio[]>('/api/agenda/bloqueios/semana', { params }).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
   bloqueios(profissionalId: number, data: string) {
     const params = new HttpParams().set('profissionalId', profissionalId).set('data', data);
     return this.http.get<Bloqueio[]>('/api/agenda/bloqueios', { params }).pipe(timeout(TEMPO_LIMITE_MS));

@@ -86,6 +86,10 @@
           }
         </select>
       </label>
+      <div class="acoes-agenda" role="group" aria-label="Período da agenda">
+        <button type="button" [class.ativo]="visualizacaoAgenda === 'dia'" [attr.aria-pressed]="visualizacaoAgenda === 'dia'" (click)="selecionarVisualizacaoAgenda('dia')">Dia</button>
+        <button type="button" [class.ativo]="visualizacaoAgenda === 'semana'" [attr.aria-pressed]="visualizacaoAgenda === 'semana'" (click)="selecionarVisualizacaoAgenda('semana')">Semana</button>
+      </div>
       <div class="agenda-conteudo">
         <div class="calendario">
           <div class="mes">
@@ -107,7 +111,7 @@
           </div>
         </div>
         <div class="eventos">
-          <h3>{{ data.slice(8, 10) }}/{{ data.slice(5, 7) }}/{{ data.slice(0, 4) }}</h3>
+          <h3>{{ visualizacaoAgenda === 'semana' ? intervaloSemana : dataCurta(data) }}</h3>
           @if (profissionalId === null) {
             <p>Selecione um barbeiro para visualizar a agenda.</p>
           } @else if (carregandoAgenda) {
@@ -118,7 +122,10 @@
             <h4>Agendamentos</h4>
             @for (agendamento of agendamentos; track agendamento.id) {
               <article class="evento">
-                <strong>{{ agendamento.dataHoraInicio.slice(11, 16) }}–{{ agendamento.dataHoraFim.slice(11, 16) }} · {{ agendamento.clienteNome }}</strong>
+                <strong>
+                  @if (visualizacaoAgenda === 'semana') { {{ dataCurta(agendamento.dataHoraInicio.slice(0, 10)) }} · }
+                  {{ agendamento.dataHoraInicio.slice(11, 16) }}–{{ agendamento.dataHoraFim.slice(11, 16) }} · {{ agendamento.clienteNome }}
+                </strong>
                 <p>Barbeiro: {{ agendamento.profissionalNome }}</p>
                 <p>Serviços: {{ nomesServicos(agendamento) }}</p>
                 <p>Valor: R$ {{ agendamento.total.toFixed(2).replace('.', ',') }} · {{ agendamento.status }}</p>

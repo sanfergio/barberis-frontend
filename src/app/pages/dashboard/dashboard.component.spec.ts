@@ -62,6 +62,19 @@ describe('Agenda do parceiro', () => {
     expect(component.carregandoAgenda).toBeFalse();
   });
 
+  it('consulta agendamentos e bloqueios para os sete dias na visão semanal', () => {
+    component.selecionarVisualizacaoAgenda('semana');
+    const agendamentos = http.expectOne(r => r.url === '/api/agenda/semana' && r.params.get('data') === component.data);
+    const bloqueios = http.expectOne(r => r.url === '/api/agenda/bloqueios/semana' && r.params.get('data') === component.data);
+    agendamentos.flush([]);
+    bloqueios.flush([
+      { id: 2, profissionalId: 7, dataHoraInicio: '2027-01-06T12:00:00-03:00', dataHoraFim: '2027-01-06T13:00:00-03:00', motivo: 'Almoço' }
+    ]);
+
+    expect(component.bloqueios[0].motivo).toBe('Almoço');
+    expect(component.carregandoAgenda).toBeFalse();
+  });
+
   it('exibe os detalhes e as folgas no calendário selecionado', () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();

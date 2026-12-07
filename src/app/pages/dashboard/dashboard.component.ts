@@ -48,6 +48,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   profissionalId: number | null = null;
   data = this.formatarData(new Date());
+  visualizacaoAgenda: 'dia' | 'semana' = 'dia';
   agendamentos: Agendamento[] = [];
   bloqueios: Bloqueio[] = [];
   carregandoAgenda = false;
@@ -393,6 +394,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.consultarAgenda();
   }
 
+  selecionarVisualizacaoAgenda(visualizacao: 'dia' | 'semana'): void {
+    this.visualizacaoAgenda = visualizacao;
+    this.consultarAgenda();
+  }
+
+  get intervaloSemana(): string {
+    const data = new Date(`${this.data}T12:00:00`);
+    const deslocamento = (data.getDay() + 6) % 7;
+    const inicio = new Date(data);
+    inicio.setDate(data.getDate() - deslocamento);
+    const fim = new Date(inicio);
+    fim.setDate(inicio.getDate() + 6);
+    return `${this.dataCurta(this.formatarData(inicio))} – ${this.dataCurta(this.formatarData(fim))}`;
+  }
+
+  dataCurta(data: string): string {
+    return `${data.slice(8, 10)}/${data.slice(5, 7)}/${data.slice(0, 4)}`;
+  }
+
   consultarAgenda(): void {
     this.consultaAgenda?.unsubscribe();
     this.agendamentos = [];
@@ -405,9 +425,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return;
     }
     this.carregandoAgenda = true;
+    const agendamentos$ = this.visualizacaoAgenda === 'semana'
+      ? this.api.agendaSemana(this.profissionalId, this.data)
+      : this.api.agenda(this.profissionalId, this.data);
     this.consultaAgenda = forkJoin({
-      agendamentos: this.api.agenda(this.profissionalId, this.data),
-      bloqueios: this.api.bloqueios(this.profissionalId, this.data)
+      agendamentos: agendamentos$,
+      bloqueios: this.visualizacaoAgenda === 'semana'
+        ? this.api.bloqueiosSemana(this.profissionalId, this.data)
+        : this.api.bloqueios(this.profissionalId, this.data)
     }).subscribe({
       next: resultado => {
         this.agendamentos = resultado.agendamentos;

@@ -54,6 +54,16 @@ nav.scrolled .marca img {
   gap: 0.25rem;
 }
 
+nav .notificacoes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 0.6rem;
+  color: var(--azul-escuro);
+  opacity: 1;
+}
+
 nav a {
   color: var(--cinza);
   text-decoration: none;

@@ -110,6 +110,16 @@ export interface AgendamentoRequest {
   dataHoraInicio: string;
 }
 
+export interface LembreteParceiro {
+  id: number;
+  barbearia: string;
+  cliente: string;
+  profissional: string;
+  servicos: string[];
+  dataHoraInicio: string;
+  emailEnviado: boolean;
+}
+
 export interface AgendamentoItem {
   servicoId: number;
   nome: string;
@@ -178,4 +188,7 @@ export interface CadastroRequest {
   email: string;
   telefone: string;
   codigo: string;
+  versaoTermos?: string;
 }
+
+export const VERSAO_TERMOS_USO = '1.0';

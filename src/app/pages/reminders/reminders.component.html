@@ -1,0 +1,43 @@
+<app-header></app-header>
+<main class="pagina lembretes">
+  <a routerLink="/partner/painel/agenda" class="voltar">← Voltar ao painel</a>
+  <header class="titulo">
+    <span class="marca-titulo">BARBERIS • PAINEL</span>
+    <h1>Lembretes</h1>
+    <p>Acompanhe os agendamentos confirmados das próximas 24 horas e o envio dos lembretes por e-mail.</p>
+  </header>
+
+  @if (carregando) {
+    <p role="status">Carregando lembretes...</p>
+  } @else if (erro) {
+    <div class="vazio" role="alert">
+      <p>{{ erro }}</p>
+      <button type="button" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (!lembretes.length) {
+    <div class="vazio">
+      <h2>Tudo tranquilo por aqui</h2>
+      <p>Não há agendamentos confirmados nas próximas 24 horas.</p>
+    </div>
+  } @else {
+    <section class="lista" aria-label="Próximos lembretes">
+      @for (lembrete of lembretes; track lembrete.id) {
+        <article class="lembrete">
+          <div class="topo">
+            <span class="icone" aria-hidden="true">✦</span>
+            <div><h2>{{ lembrete.cliente }}</h2><p>{{ lembrete.barbearia }}</p></div>
+            <span class="estado" [class.enviado]="lembrete.emailEnviado">
+              {{ lembrete.emailEnviado ? 'E-mail enviado' : 'E-mail pendente' }}
+            </span>
+          </div>
+          <dl>
+            <div><dt>Data e horário</dt><dd>{{ data(lembrete.dataHoraInicio) }}</dd></div>
+            <div><dt>Profissional</dt><dd>{{ lembrete.profissional }}</dd></div>
+            <div><dt>Serviços</dt><dd>{{ lembrete.servicos.join(', ') }}</dd></div>
+          </dl>
+        </article>
+      }
+    </section>
+    <p class="observacao">O status indica o registro de envio, não a entrega na caixa de entrada.</p>
+  }
+</main>
