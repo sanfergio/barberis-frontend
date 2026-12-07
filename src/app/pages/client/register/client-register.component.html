@@ -19,7 +19,11 @@
         E-mail
         <input name="email" type="email" placeholder="exemplo@email.com" [(ngModel)]="email" required />
       </label>
-      <button type="submit" class="enviar" [disabled]="carregando">Receber código</button>
+      <label class="aceite-termos">
+        <input type="checkbox" name="aceitouTermos" [(ngModel)]="aceitouTermos" required />
+        <span>Li e aceito os <a routerLink="/termos" target="_blank" rel="noopener">termos de uso</a>.</span>
+      </label>
+      <button type="submit" class="enviar" [disabled]="carregando || !aceitouTermos">Receber código</button>
     </form>
   } @else {
     <form (ngSubmit)="cadastrar()">

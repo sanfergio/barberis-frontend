@@ -282,16 +282,17 @@ describe('Agenda do parceiro', () => {
     botao.click();
     http.expectOne('/api/barbearias/minhas').flush([]);
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Cadastre sua barbearia');
+    expect(fixture.nativeElement.textContent).toContain('cadastro de novas barbearias está temporariamente indisponível');
     fixture.destroy();
   });
 
-  it('oferece cadastro apenas quando a lista de barbearias é realmente vazia', () => {
+  it('informa que o cadastro está indisponível quando não há barbearia', () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
     http.expectOne('/api/barbearias/minhas').flush([]);
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Cadastre sua barbearia');
+    expect(fixture.nativeElement.textContent).toContain('cadastro de novas barbearias está temporariamente indisponível');
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
     fixture.destroy();
   });
 

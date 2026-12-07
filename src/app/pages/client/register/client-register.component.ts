@@ -24,6 +24,7 @@ export class ClientRegisterComponent implements OnInit {
   etapa: 'dados' | 'codigo' = 'dados';
   carregando = false;
   mensagem = '';
+  aceitouTermos = false;
 
   ngOnInit(): void {
     if (this.auth.sessao()) {
@@ -32,6 +33,10 @@ export class ClientRegisterComponent implements OnInit {
   }
 
   solicitarCodigo(): void {
+    if (!this.aceitouTermos) {
+      this.mensagem = 'Leia e aceite os termos de uso para continuar.';
+      return;
+    }
     this.carregando = true;
     this.mensagem = '';
     this.auth.solicitarCodigo('Cliente', 'cadastro', this.email).subscribe({
@@ -47,6 +52,10 @@ export class ClientRegisterComponent implements OnInit {
   }
 
   cadastrar(): void {
+    if (!this.aceitouTermos) {
+      this.mensagem = 'Leia e aceite os termos de uso para continuar.';
+      return;
+    }
     this.carregando = true;
     this.mensagem = '';
     this.auth.cadastro('Cliente', { nome: this.nome, email: this.email, telefone: this.telefone, codigo: this.codigo }).subscribe({

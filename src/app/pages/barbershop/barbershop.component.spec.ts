@@ -183,6 +183,19 @@ describe('BarbershopComponent', () => {
     expect(fixture.nativeElement.querySelector('dialog input[name=nome]')).not.toBeNull();
   });
 
+  it('exige aceite dos termos para cadastrar durante o agendamento', () => {
+    TestBed.inject(AuthService).sair();
+    component.modoCadastroCheckout = true;
+    component.emailCheckout = 'cliente@exemplo.com';
+    component.enviarAutenticacao();
+    expect(component.mensagem).toContain('aceite os termos');
+    httpMock.expectNone('/api/auth/cliente/cadastro/codigo');
+    component.aceitouTermosCheckout = true;
+    component.enviarAutenticacao();
+    httpMock.expectOne('/api/auth/cliente/cadastro/codigo').flush(null);
+    expect(component.codigoEnviado).toBeTrue();
+  });
+
   it('não confunde erro de carregamento com ausência de avaliações', () => {
     fixture.detectChanges();
     httpMock.expectOne('/api/barbearias/apelido/barbeariacentral').flush(detalhe);

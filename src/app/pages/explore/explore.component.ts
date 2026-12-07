@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, OnDestroy, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { HeaderComponent } from '../../components/header/header.component'; 
@@ -6,9 +5,8 @@ import { BackButtonComponent } from '../../components/back-button/back-button.co
 import { ModalComponent } from '../../components/modal/modal.component';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
 import { BarbershopApiService } from '../../core/api/barbershop-api.service';
-import { Agendamento, BarbeariaResumo } from '../../core/models/models';
+import { BarbeariaResumo } from '../../core/models/models';
 
 @Component({
     selector: 'app-explore',
@@ -19,7 +17,6 @@ import { Agendamento, BarbeariaResumo } from '../../core/models/models';
 })
 export class ExploreComponent implements OnInit, OnDestroy {
   private readonly api = inject(BarbershopApiService);
-  private readonly auth = inject(AuthService);
 
   latitude: number | null = null;
   longitude: number | null = null;
@@ -27,39 +24,22 @@ export class ExploreComponent implements OnInit, OnDestroy {
   termo = '';
   filtroAberto = false;
   barbearias: BarbeariaResumo[] = [];
-  meusAgendamentos: Agendamento[] = [];
-  remarcando: Agendamento | null = null;
-  data = '';
-  horarios: string[] = [];
-  horarioSelecionado: string | null = null;
   carregando = false;
   localizando = false;
   avisoSemBarbearias = false;
-  mensagem = '';
   mensagemLocalizacao = '';
-  mensagemSucesso = false;
   erroBusca = '';
-  erroAgendamentos = '';
-  mensagemHorarios = '';
-  cancelamento: Agendamento | null = null;
   private consultaBusca?: Subscription;
   private avisouSemBarbearias = false;
   private destruido = false;
 
   ngOnInit(): void {
     this.localizar();
-    if (this.clienteLogado) {
-      this.carregarMeusAgendamentos();
-    }
   }
 
   ngOnDestroy(): void {
     this.destruido = true;
     this.consultaBusca?.unsubscribe();
-  }
-
-  get clienteLogado(): boolean {
-    return this.auth.sessao()?.papel === 'Cliente';
   }
 
   get barbeariasFiltradas(): BarbeariaResumo[] {
@@ -141,122 +121,4 @@ export class ExploreComponent implements OnInit, OnDestroy {
     });
   }
 
-  carregarMeusAgendamentos(): void {
-    this.erroAgendamentos = '';
-    this.api.meusAgendamentos().subscribe({
-      next: agendamentos => this.meusAgendamentos = agendamentos,
-      error: () => this.erroAgendamentos = 'Não foi possível buscar seus agendamentos.'
-    });
-  }
-
-  cancelarAgendamento(agendamento: Agendamento): void {
-    this.cancelamento = null;
-    this.carregando = true;
-    this.api.cancelarAgendamento(agendamento.id, this.telefone()).subscribe({
-      next: () => {
-        this.meusAgendamentos = this.meusAgendamentos.filter(a => a.id !== agendamento.id);
-        this.carregando = false;
-        this.informarSucesso('Agendamento cancelado.');
-      },
-      error: () => this.falhar('Não foi possível cancelar o agendamento.')
-    });
-  }
-
-  iniciarRemarcacao(agendamento: Agendamento): void {
-    this.remarcando = agendamento;
-    this.data = agendamento.dataHoraInicio.slice(0, 10);
-    this.horarioSelecionado = null;
-    this.mensagem = '';
-    this.carregarHorarios();
-  }
-
-  cancelarRemarcacao(): void {
-    this.remarcando = null;
-    this.horarioSelecionado = null;
-    this.horarios = [];
-    this.mensagem = '';
-  }
-
-  carregarHorarios(): void {
-    this.horarioSelecionado = null;
-    this.horarios = [];
-    this.mensagemHorarios = '';
-    if (!this.remarcando || !this.data) {
-      return;
-    }
-    this.carregando = true;
-    this.api.horariosDisponiveis(this.remarcando.profissionalId, this.data, this.remarcando.servicos.map(s => s.servicoId)).subscribe({
-      next: horarios => {
-        this.horarios = horarios;
-        this.carregando = false;
-        if (horarios.length === 0) {
-          this.mensagemHorarios = 'Nenhum horário livre nesta data.';
-        }
-      },
-      error: () => {
-        this.carregando = false;
-        this.mensagemHorarios = 'Não foi possível carregar os horários.';
-      }
-    });
-  }
-
-  selecionarHorario(horario: string): void {
-    this.horarioSelecionado = horario;
-    this.mensagem = '';
-  }
-
-  confirmarRemarcacao(): void {
-    if (!this.remarcando || !this.horarioSelecionado) {
-      return;
-    }
-    const hora = this.hora(this.horarioSelecionado);
-    this.carregando = true;
-    this.api.remarcarAgendamento(this.remarcando.id, {
-      clienteTelefone: this.telefone(),
-      dataHoraInicio: this.horarioSelecionado.slice(0, 19)
-    }).subscribe({
-      next: () => {
-        this.remarcando = null;
-        this.horarios = [];
-        this.horarioSelecionado = null;
-        this.carregando = false;
-        this.informarSucesso(`Agendamento remarcado para ${this.data} às ${hora}.`);
-        this.carregarMeusAgendamentos();
-      },
-      error: (erro: unknown) => this.tratarErroRemarcacao(erro)
-    });
-  }
-
-  hora(dataHora: string): string {
-    return dataHora.slice(11, 16);
-  }
-
-  nomesServicos(agendamento: Agendamento): string {
-    return agendamento.servicos.map(s => s.nome).join(', ');
-  }
-
-  private telefone(): string {
-    return this.auth.sessao()?.telefone ?? '';
-  }
-
-  private tratarErroRemarcacao(erro: unknown): void {
-    if (erro instanceof HttpErrorResponse && erro.status === 409) {
-      this.carregando = false;
-      this.carregarHorarios();
-      this.mensagemHorarios = 'Esse horário acabou de ser ocupado. Escolha outro.';
-      return;
-    }
-    this.falhar('Não foi possível remarcar o agendamento.');
-  }
-
-  private falhar(mensagem: string): void {
-    this.carregando = false;
-    this.mensagemSucesso = false;
-    this.mensagem = mensagem;
-  }
-
-  private informarSucesso(mensagem: string): void {
-    this.mensagemSucesso = true;
-    this.mensagem = mensagem;
-  }
 }

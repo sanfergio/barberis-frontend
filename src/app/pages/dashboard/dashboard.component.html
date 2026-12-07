@@ -20,6 +20,8 @@
   }
 
   @if (!barbearia && !carregando && !erroCarregamento) {
+    <p>O cadastro de novas barbearias está temporariamente indisponível.</p>
+    <!--
     <form class="cartao" (ngSubmit)="criarBarbearia()">
       <h2>Cadastre sua barbearia</h2>
       <label>
@@ -34,6 +36,7 @@
       <p>A localização aproximada será obtida pelo CEP.</p>
       <button type="submit" [disabled]="carregando">Criar barbearia</button>
     </form>
+    -->
   }
 
   @if (barbearia && detalhe && !erroCarregamento) {

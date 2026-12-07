@@ -85,6 +85,18 @@ label {
   font-weight: 400;
 }
 
+.aceite-termos {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: .5rem;
+}
+
+.aceite-termos input {
+  flex: none;
+  margin: .25rem 0 0;
+}
+
 .chip {
   background: var(--branco);
   color: var(--azul-escuro);

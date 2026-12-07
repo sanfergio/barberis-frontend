@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/auth/auth-error';
 import { HeaderComponent } from '../../../components/header/header.component';
@@ -8,7 +8,7 @@ import { BackButtonComponent } from '../../../components/back-button/back-button
 
 @Component({
     selector: 'app-barber-login',
-    imports: [FormsModule, RouterLink, HeaderComponent, BackButtonComponent],
+    imports: [FormsModule, HeaderComponent, BackButtonComponent],
     templateUrl: './barber-login.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './barber-login.component.css'

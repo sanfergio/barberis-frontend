@@ -57,6 +57,7 @@ export class BarbershopComponent implements OnInit, OnDestroy {
   telefoneCheckout = '';
   codigoEnviado = false;
   codigoCheckout = '';
+  aceitouTermosCheckout = false;
 
   ngOnInit(): void {
     this.carregando = true;
@@ -293,6 +294,10 @@ export class BarbershopComponent implements OnInit, OnDestroy {
 
   enviarAutenticacao(): void {
     if (this.modoLeitura) return;
+    if (this.modoCadastroCheckout && !this.aceitouTermosCheckout) {
+      this.mensagem = 'Leia e aceite os termos de uso para continuar.';
+      return;
+    }
     if (!this.codigoEnviado) {
       this.solicitarCodigoCheckout();
       return;

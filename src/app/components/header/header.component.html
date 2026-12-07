@@ -21,9 +21,9 @@
         <a routerLink="/explorar" routerLinkActive="ativo" (click)="fecharMenu()">Explorar anúncios</a>
       } @else if (areaParceiro) {
         <a class="link-entrar" routerLink="/partner/entrar" routerLinkActive="ativo" (click)="fecharMenu()">Entrar</a>
-        <a class="botao-cta" routerLink="/partner/cadastro" routerLinkActive="ativo" (click)="fecharMenu()">Criar conta</a>
+        <!-- <a class="botao-cta" routerLink="/partner/cadastro" routerLinkActive="ativo" (click)="fecharMenu()">Criar conta</a> -->
       } @else {
-        <a routerLink="/explorar" fragment="meus-agendamentos" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true, fragment: 'exact' }" (click)="fecharMenu()">Meus agendamentos</a>
+        <a routerLink="/cliente/agendamentos" routerLinkActive="ativo" (click)="fecharMenu()">Meus agendamentos</a>
       }
       <span class="usuario">{{ sessao.nome }}</span>
       <button type="button" class="botao-secundario" (click)="sair(); fecharMenu()">Sair</button>

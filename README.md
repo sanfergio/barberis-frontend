@@ -48,7 +48,9 @@ Para usar outra porta: `npx ng serve --port 4300`.
 - Serviços e pacotes podem ser editados ou removidos em suas respectivas páginas. Um serviço usado em pacote ativo não pode ser removido até que o pacote seja alterado ou removido.
 - O anúncio só aparece para clientes após cadastrar endereço validado, foto, barbeiro e serviço ativo. Endereços existentes precisam ser confirmados novamente após a migração.
 - No painel, **Visualizar meu anúncio** abre uma prévia privada em modo de leitura, inclusive antes da publicação.
-- Clientes entram em `/cliente/entrar`, cadastram-se em `/cliente/cadastro` e acessam a busca em `/explorar`.
+- O cadastro de parceiros e de novas barbearias está temporariamente desativado no frontend; parceiros existentes continuam acessando o painel.
+- Clientes entram em `/cliente/entrar`, cadastram-se em `/cliente/cadastro`, acessam a busca em `/explorar` e consultam ou alteram seus agendamentos em `/cliente/agendamentos`.
+- O cadastro de clientes, inclusive durante o agendamento, exige aceite dos termos disponíveis em `/termos`. O aceite é verificado no frontend e não é registrado no banco.
 - A busca usa a localização atual do dispositivo quando autorizada. As distâncias são aproximadas, em linha reta, pois a posição da barbearia é obtida pelo CEP; sem localização, a lista é exibida sem distâncias.
 - Os endereços antigos `/painel` e `/barbeiro/entrar` ou `/barbeiro/cadastro` redirecionam para a área de parceiros.
 - No anúncio, o agendamento segue a ordem barbeiro, serviço, data e horário. Serviços incluídos em um pacote selecionado não podem ser adicionados novamente. As avaliações são públicas; clientes autenticados escolhem um barbeiro e enviam nota e comentário. Parceiros podem visualizar anúncios em modo de leitura.

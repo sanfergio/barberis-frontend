@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
+import { AuthService } from '../../core/auth/auth.service';
 
 describe('Páginas do painel', () => {
   let http: HttpTestingController;
@@ -66,6 +67,29 @@ describe('Páginas do painel', () => {
     await harness.navigateByUrl('/partner');
     expect(TestBed.inject(Router).url).toBe('/partner/entrar');
     http.expectNone('/api/barbearias/minhas');
+  });
+
+  it('desativa os endereços de cadastro de parceiros', async () => {
+    localStorage.clear();
+    const harness = await RouterTestingHarness.create();
+    for (const url of ['/partner/cadastro', '/barbeiro/cadastro']) {
+      await harness.navigateByUrl(url);
+      expect(TestBed.inject(Router).url).toBe('/partner/entrar');
+      expect(harness.routeNativeElement?.querySelector('a[href="/partner/cadastro"]')).toBeNull();
+    }
+  });
+
+  it('protege os agendamentos e permite acesso ao cliente', async () => {
+    localStorage.clear();
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/cliente/agendamentos');
+    expect(TestBed.inject(Router).url).toBe('/cliente/entrar');
+    TestBed.inject(AuthService).login('Cliente', { email: 'cliente@exemplo.com', codigo: '1234' }).subscribe();
+    http.expectOne('/api/auth/cliente/login').flush({ token: 't', nome: 'Cliente', papel: 'Cliente', telefone: '123' });
+    await harness.navigateByUrl('/cliente/agendamentos');
+    http.expectOne('/api/agendamentos').flush([]);
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Nenhum agendamento futuro');
   });
 
   it('abre a prévia privada de anúncio ainda não publicado', async () => {

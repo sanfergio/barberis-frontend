@@ -60,32 +60,6 @@ describe('ExploreComponent', () => {
     expect(component.erroBusca).toBe('');
   });
 
-  it('pede confirmação antes de cancelar um agendamento', () => {
-    localStorage.setItem('barberis.sessao', JSON.stringify({ token: 't', nome: 'Ana', papel: 'Cliente', telefone: '123' }));
-    spyOn(navigator.geolocation, 'getCurrentPosition').and.callFake((_sucesso, erro) =>
-      erro?.({ code: 1, message: 'Negada' } as GeolocationPositionError));
-    const fixture = TestBed.createComponent(ExploreComponent);
-    fixture.detectChanges();
-    httpMock.expectOne('/api/barbearias?raioKm=10').flush([]);
-    httpMock.expectOne('/api/agendamentos').flush([{
-      id: 1, profissionalId: 2, profissionalNome: 'Carlos',
-      dataHoraInicio: '2026-12-10T10:00:00', servicos: [{ servicoId: 1, nome: 'Corte' }]
-    }]);
-    fixture.detectChanges();
-    const cancelar = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
-      .find(botao => botao.textContent?.trim() === 'Cancelar');
-    cancelar!.click();
-    fixture.detectChanges();
-    httpMock.expectNone('/api/agendamentos/1/cancelar');
-    const confirmar = Array.from(fixture.nativeElement.querySelectorAll('dialog button') as NodeListOf<HTMLButtonElement>)
-      .find(botao => botao.textContent?.trim() === 'Sim, cancelar');
-    expect(confirmar).toBeDefined();
-    confirmar!.click();
-    httpMock.expectOne('/api/agendamentos/1/cancelar').flush({});
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Agendamento cancelado.');
-  });
-
   it('usa a posição atual e avisa apenas uma vez quando não há barbearias próximas', () => {
     let receberPosicao: PositionCallback | undefined;
     const localizacao = spyOn(navigator.geolocation, 'getCurrentPosition').and.callFake((sucesso) => {

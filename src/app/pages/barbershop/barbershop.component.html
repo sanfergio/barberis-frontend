@@ -220,6 +220,10 @@
         @if (modoCadastroCheckout) {
           <label>Nome <input name="nome" [(ngModel)]="nomeCheckout" required /></label>
           <label>Telefone <input name="telefone" [(ngModel)]="telefoneCheckout" required /></label>
+          <label class="aceite-termos">
+            <input type="checkbox" name="aceitouTermosCheckout" [(ngModel)]="aceitouTermosCheckout" required />
+            <span>Li e aceito os <a routerLink="/termos" target="_blank" rel="noopener">termos de uso</a>.</span>
+          </label>
         }
         <label>E-mail <input name="email" type="email" [(ngModel)]="emailCheckout" [readonly]="codigoEnviado" required /></label>
         @if (codigoEnviado) {
@@ -229,7 +233,7 @@
           <button type="button" class="acao-secundaria" (click)="trocarEmailCheckout()">Trocar e-mail</button>
         }
         @if (mensagem) { <p class="aviso" role="alert">{{ mensagem }}</p> }
-        <button type="submit" [disabled]="carregando">{{ codigoEnviado ? (modoCadastroCheckout ? 'Criar conta e agendar' : 'Entrar e agendar') : 'Enviar código' }}</button>
+        <button type="submit" [disabled]="carregando || (modoCadastroCheckout && !aceitouTermosCheckout)">{{ codigoEnviado ? (modoCadastroCheckout ? 'Criar conta e agendar' : 'Entrar e agendar') : 'Enviar código' }}</button>
       </form>
     </div>
   </app-modal>
