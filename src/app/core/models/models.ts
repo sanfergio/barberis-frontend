@@ -120,14 +120,18 @@ export interface Sessao {
   telefone: string | null;
 }
 
+export interface SolicitarCodigoRequest {
+  email: string;
+}
+
 export interface LoginRequest {
   email: string;
-  senha: string;
+  codigo: string;
 }
 
 export interface CadastroRequest {
   nome: string;
   email: string;
   telefone: string;
-  senha: string;
+  codigo: string;
 }

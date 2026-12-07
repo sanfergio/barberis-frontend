@@ -39,24 +39,10 @@ input {
   font-size: 1rem;
 }
 
-.campo-senha {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.campo-senha input {
-  width: 100%;
-  padding-right: 4.5rem;
-}
-
-.alternar-senha {
-  position: absolute;
-  right: 0.5rem;
-  padding: 0.25rem 0.5rem;
+.acao-secundaria {
   background: transparent;
-  color: var(--cinza);
-  font-size: 0.85rem;
+  color: var(--dourado);
+  font-weight: 600;
 }
 
 .enviar {

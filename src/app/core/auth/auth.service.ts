@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { tap } from 'rxjs';
-import { CadastroRequest, LoginRequest, Papel, Sessao } from '../models/models';
+import { CadastroRequest, LoginRequest, Papel, Sessao, SolicitarCodigoRequest } from '../models/models';
 
 const CHAVE_SESSAO = 'barberis.sessao';
 
@@ -16,6 +16,11 @@ export class AuthService {
   private readonly sessaoAtual = signal<Sessao | null>(lerSessao());
 
   readonly sessao = this.sessaoAtual.asReadonly();
+
+  solicitarCodigo(email: string) {
+    const request: SolicitarCodigoRequest = { email };
+    return this.http.post<void>('/api/auth/codigo', request);
+  }
 
   login(papel: Papel, request: LoginRequest) {
     return this.http.post<Sessao>(`/api/auth/${papel.toLowerCase()}/login`, request).pipe(tap(sessao => this.guardar(sessao)));

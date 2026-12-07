@@ -17,8 +17,8 @@ export class BarberLoginComponent implements OnInit {
   private readonly router = inject(Router);
 
   email = '';
-  senha = '';
-  mostrarSenha = false;
+  codigo = '';
+  etapa: 'email' | 'codigo' = 'email';
   carregando = false;
   mensagem = '';
 
@@ -28,15 +28,36 @@ export class BarberLoginComponent implements OnInit {
     }
   }
 
-  enviar(): void {
+  solicitarCodigo(): void {
     this.carregando = true;
     this.mensagem = '';
-    this.auth.login('Barbeiro', { email: this.email, senha: this.senha }).subscribe({
+    this.auth.solicitarCodigo(this.email).subscribe({
+      next: () => {
+        this.carregando = false;
+        this.etapa = 'codigo';
+      },
+      error: (erro: unknown) => {
+        this.carregando = false;
+        this.mensagem = mensagemDeErro(erro);
+      }
+    });
+  }
+
+  entrar(): void {
+    this.carregando = true;
+    this.mensagem = '';
+    this.auth.login('Barbeiro', { email: this.email, codigo: this.codigo }).subscribe({
       next: () => this.router.navigateByUrl(this.auth.paginaInicial()),
       error: (erro: unknown) => {
         this.carregando = false;
         this.mensagem = mensagemDeErro(erro);
       }
     });
+  }
+
+  trocarEmail(): void {
+    this.etapa = 'email';
+    this.codigo = '';
+    this.mensagem = '';
   }
 }

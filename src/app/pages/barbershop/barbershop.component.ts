@@ -34,7 +34,8 @@ export class BarbershopComponent implements OnInit {
   nomeCheckout = '';
   emailCheckout = '';
   telefoneCheckout = '';
-  senhaCheckout = '';
+  codigoEnviado = false;
+  codigoCheckout = '';
 
   ngOnInit(): void {
     this.data = this.somarDias(0);
@@ -164,11 +165,16 @@ export class BarbershopComponent implements OnInit {
   }
 
   enviarAutenticacao(): void {
+    if (!this.codigoEnviado) {
+      this.solicitarCodigoCheckout();
+      return;
+    }
+
     this.carregando = true;
     this.mensagem = '';
     const acao = this.modoCadastroCheckout
-      ? this.auth.cadastro('Cliente', { nome: this.nomeCheckout, email: this.emailCheckout, telefone: this.telefoneCheckout, senha: this.senhaCheckout })
-      : this.auth.login('Cliente', { email: this.emailCheckout, senha: this.senhaCheckout });
+      ? this.auth.cadastro('Cliente', { nome: this.nomeCheckout, email: this.emailCheckout, telefone: this.telefoneCheckout, codigo: this.codigoCheckout })
+      : this.auth.login('Cliente', { email: this.emailCheckout, codigo: this.codigoCheckout });
 
     acao.subscribe({
       next: () => {
@@ -186,9 +192,30 @@ export class BarbershopComponent implements OnInit {
     return horario.slice(11, 16);
   }
 
+  trocarEmailCheckout(): void {
+    this.codigoEnviado = false;
+    this.codigoCheckout = '';
+    this.mensagem = '';
+  }
+
+  private solicitarCodigoCheckout(): void {
+    this.carregando = true;
+    this.mensagem = '';
+    this.auth.solicitarCodigo(this.emailCheckout).subscribe({
+      next: () => {
+        this.carregando = false;
+        this.codigoEnviado = true;
+      },
+      error: (erro: unknown) => {
+        this.carregando = false;
+        this.mensagem = this.mensagemDeAutenticacao(erro);
+      }
+    });
+  }
+
   private mensagemDeAutenticacao(erro: unknown): string {
     if (erro instanceof HttpErrorResponse && erro.status === 401) {
-      return 'E-mail ou senha inválidos.';
+      return 'E-mail ou código inválidos.';
     }
     if (erro instanceof HttpErrorResponse && erro.error?.mensagem) {
       return erro.error.mensagem;

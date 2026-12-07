@@ -37,6 +37,12 @@
   align-items: center;
 }
 
+.acao-secundaria {
+  background: transparent;
+  color: var(--dourado);
+  font-weight: 600;
+}
+
 .chips,
 .seletor-dias {
   display: flex;

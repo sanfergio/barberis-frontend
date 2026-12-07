@@ -19,8 +19,8 @@ export class BarberRegisterComponent implements OnInit {
   nome = '';
   email = '';
   telefone = '';
-  senha = '';
-  mostrarSenha = false;
+  codigo = '';
+  etapa: 'dados' | 'codigo' = 'dados';
   carregando = false;
   mensagem = '';
 
@@ -30,15 +30,36 @@ export class BarberRegisterComponent implements OnInit {
     }
   }
 
-  enviar(): void {
+  solicitarCodigo(): void {
     this.carregando = true;
     this.mensagem = '';
-    this.auth.cadastro('Barbeiro', { nome: this.nome, email: this.email, telefone: this.telefone, senha: this.senha }).subscribe({
+    this.auth.solicitarCodigo(this.email).subscribe({
+      next: () => {
+        this.carregando = false;
+        this.etapa = 'codigo';
+      },
+      error: (erro: unknown) => {
+        this.carregando = false;
+        this.mensagem = mensagemDeErro(erro);
+      }
+    });
+  }
+
+  cadastrar(): void {
+    this.carregando = true;
+    this.mensagem = '';
+    this.auth.cadastro('Barbeiro', { nome: this.nome, email: this.email, telefone: this.telefone, codigo: this.codigo }).subscribe({
       next: () => this.router.navigateByUrl(this.auth.paginaInicial()),
       error: (erro: unknown) => {
         this.carregando = false;
         this.mensagem = mensagemDeErro(erro);
       }
     });
+  }
+
+  voltarDados(): void {
+    this.etapa = 'dados';
+    this.codigo = '';
+    this.mensagem = '';
   }
 }

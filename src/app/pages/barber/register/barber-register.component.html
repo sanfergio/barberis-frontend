@@ -4,30 +4,34 @@
   <h1>Criar sua conta</h1>
   <p class="subtitulo">Cadastre sua barbearia e comece a receber agendamentos.</p>
 
-  <form (ngSubmit)="enviar()">
-    <label>
-      Nome
-      <input name="nome" [(ngModel)]="nome" required maxlength="80" />
-    </label>
-    <label>
-      Telefone
-      <input name="telefone" [(ngModel)]="telefone" required />
-    </label>
-    <label>
-      E-mail
-      <input name="email" type="email" placeholder="exemplo@email.com" [(ngModel)]="email" required />
-    </label>
-    <label>
-      Senha
-      <span class="campo-senha">
-        <input name="senha" [type]="mostrarSenha ? 'text' : 'password'" [(ngModel)]="senha" required minlength="6" />
-        <button type="button" class="alternar-senha" (click)="mostrarSenha = !mostrarSenha" [attr.aria-label]="mostrarSenha ? 'Ocultar senha' : 'Mostrar senha'">
-          {{ mostrarSenha ? 'Ocultar' : 'Mostrar' }}
-        </button>
-      </span>
-    </label>
-    <button type="submit" class="enviar" [disabled]="carregando">Cadastrar</button>
-  </form>
+  @if (etapa === 'dados') {
+    <form (ngSubmit)="solicitarCodigo()">
+      <label>
+        Nome
+        <input name="nome" [(ngModel)]="nome" required maxlength="80" />
+      </label>
+      <label>
+        Telefone
+        <input name="telefone" [(ngModel)]="telefone" required />
+      </label>
+      <label>
+        E-mail
+        <input name="email" type="email" placeholder="exemplo@email.com" [(ngModel)]="email" required />
+      </label>
+      <button type="submit" class="enviar" [disabled]="carregando">Receber código</button>
+    </form>
+  } @else {
+    <form (ngSubmit)="cadastrar()">
+      <p class="subtitulo">Enviamos um código de 4 dígitos para {{ email }}.</p>
+      <label>
+        Código
+        <input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{4}" maxlength="4" [(ngModel)]="codigo" required />
+      </label>
+      <button type="submit" class="enviar" [disabled]="carregando">Cadastrar</button>
+      <button type="button" class="acao-secundaria" [disabled]="carregando" (click)="solicitarCodigo()">Reenviar código</button>
+      <button type="button" class="acao-secundaria" (click)="voltarDados()">Alterar dados</button>
+    </form>
+  }
 
   @if (mensagem) {
     <p class="aviso" role="alert">{{ mensagem }}</p>

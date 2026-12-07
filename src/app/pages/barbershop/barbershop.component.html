@@ -110,9 +110,14 @@
                   <label>Nome <input name="nome" [(ngModel)]="nomeCheckout" required /></label>
                   <label>Telefone <input name="telefone" [(ngModel)]="telefoneCheckout" required /></label>
                 }
-                <label>E-mail <input name="email" type="email" [(ngModel)]="emailCheckout" required /></label>
-                <label>Senha <input name="senha" type="password" [(ngModel)]="senhaCheckout" required /></label>
-                <button type="submit" [disabled]="carregando">{{ modoCadastroCheckout ? 'Criar conta e agendar' : 'Entrar e agendar' }}</button>
+                <label>E-mail <input name="email" type="email" [(ngModel)]="emailCheckout" [readonly]="codigoEnviado" required /></label>
+                @if (codigoEnviado) {
+                  <label>Código de 4 dígitos
+                    <input name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{4}" maxlength="4" [(ngModel)]="codigoCheckout" required />
+                  </label>
+                  <button type="button" class="acao-secundaria" (click)="trocarEmailCheckout()">Trocar e-mail</button>
+                }
+                <button type="submit" [disabled]="carregando">{{ codigoEnviado ? (modoCadastroCheckout ? 'Criar conta e agendar' : 'Entrar e agendar') : 'Enviar código' }}</button>
               </form>
             </div>
           }

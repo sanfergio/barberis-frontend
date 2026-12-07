@@ -23,7 +23,7 @@ describe('AuthService e interceptor', () => {
   });
 
   it('AuthService_LoginBarbeiroGuardaSessaoEEnviaToken', () => {
-    auth.login('Barbeiro', { email: 'barbeiro@barberis.local', senha: 'barbeiro123' }).subscribe();
+    auth.login('Barbeiro', { email: 'barbeiro@barberis.local', codigo: '1234' }).subscribe();
     httpMock.expectOne('/api/auth/barbeiro/login').flush({ token: 'token-1', nome: 'Barbeiro', papel: 'Barbeiro', telefone: null });
 
     expect(auth.sessao()?.papel).toBe('Barbeiro');
@@ -36,8 +36,16 @@ describe('AuthService e interceptor', () => {
     req.flush([]);
   });
 
+  it('AuthService_SolicitarCodigoEnviaEmail', () => {
+    auth.solicitarCodigo('ana@teste.local').subscribe();
+    const req = httpMock.expectOne('/api/auth/codigo');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ email: 'ana@teste.local' });
+    req.flush(null, { status: 202, statusText: 'Accepted' });
+  });
+
   it('AuthService_SairLimpaSessao', () => {
-    auth.login('Cliente', { email: 'ana@teste.local', senha: 'senha-123' }).subscribe();
+    auth.login('Cliente', { email: 'ana@teste.local', codigo: '4821' }).subscribe();
     httpMock.expectOne('/api/auth/cliente/login').flush({ token: 't', nome: 'Ana', papel: 'Cliente', telefone: '(11) 99999-0000' });
 
     auth.sair();
