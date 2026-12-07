@@ -5,14 +5,18 @@ export interface Barbearia {
   endereco: string;
   latitude: number;
   longitude: number;
+  adsStatus?: boolean;
 }
 
 export interface BarbeariaRequest {
   nome: string;
   nickname: string;
   endereco: string;
-  latitude: number;
-  longitude: number;
+  latitude?: number;
+  longitude?: number;
+  cep?: string;
+  numero?: string;
+  complemento?: string;
 }
 
 export interface BarbeariaResumo extends Barbearia {
@@ -52,11 +56,15 @@ export interface ServicoRequest {
 }
 
 export interface BarbeariaPerfilRequest {
+  nome: string;
   nickname: string;
   descricao: string;
   endereco: string;
   horaAbertura: string;
   horaFechamento: string;
+  cep?: string;
+  numero?: string;
+  complemento?: string;
 }
 
 export interface ImagemRequest {
@@ -71,6 +79,7 @@ export interface BarbeariaDetalhe extends Barbearia {
   imagens: string[];
   barbeiros: Profissional[];
   servicos: Servico[];
+  enderecoValidado?: boolean;
 }
 
 export interface AgendamentoRequest {
@@ -100,6 +109,21 @@ export interface Agendamento {
   dataHoraInicio: string;
   dataHoraFim: string;
   status: string;
+}
+
+export interface Bloqueio {
+  id: number;
+  profissionalId: number;
+  dataHoraInicio: string;
+  dataHoraFim: string;
+  motivo: string;
+}
+
+export interface BloqueioRequest {
+  profissionalId: number;
+  dataHoraInicio: string;
+  dataHoraFim: string;
+  motivo: string;
 }
 
 export interface CancelarAgendamentoRequest {

@@ -27,7 +27,7 @@ describe('AuthService e interceptor', () => {
     httpMock.expectOne('/api/auth/barbeiro/login').flush({ token: 'token-1', nome: 'Barbeiro', papel: 'Barbeiro', telefone: null });
 
     expect(auth.sessao()?.papel).toBe('Barbeiro');
-    expect(auth.paginaInicial()).toBe('/painel');
+    expect(auth.paginaInicial()).toBe('/partner/painel');
     expect(localStorage.getItem('barberis.sessao')).toContain('token-1');
 
     TestBed.inject(HttpClient).get('/api/agenda?profissionalId=1&data=2027-01-05').subscribe();

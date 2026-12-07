@@ -1,23 +1,32 @@
 
 <app-header></app-header>
+<app-back-button class="largo" fallback="/explorar"></app-back-button>
 <main class="pagina largo">
   @if (barbearia) {
+    <div class="cabecalho-barbearia">
+      <h1>{{ barbearia.nome }}</h1>
+      <p>&#64;{{ barbearia.nickname }} · {{ barbearia.endereco }}</p>
+    </div>
+    <nav class="abas" aria-label="Informações da barbearia">
+      <button type="button" (click)="irPara('fotos')">Fotos</button>
+      @if (!confirmado) { <button type="button" (click)="irPara('servicos')">Serviços</button> }
+      <button type="button" (click)="irPara('sobre')">Sobre</button>
+      <button type="button" (click)="irPara('avaliacoes')">Avaliações</button>
+    </nav>
+    <div id="fotos" class="galeria" aria-label="Fotos da barbearia">
+      @for (imagem of (mostrarTodasFotos ? barbearia.imagens : barbearia.imagens.slice(0, 3)); track $index) {
+        <img [src]="imagem" [alt]="'Foto de ' + barbearia.nome" />
+      } @empty {
+        <div class="sem-imagem" aria-hidden="true">{{ inicial }}</div>
+      }
+    </div>
+    @if (barbearia.imagens.length > 3) {
+      <button type="button" class="ver-fotos" (click)="mostrarTodasFotos = !mostrarTodasFotos">
+        {{ mostrarTodasFotos ? 'Mostrar menos fotos' : 'Ver todas as fotos' }}
+      </button>
+    }
     <div class="detalhe">
       <div class="conteudo">
-        <h1>{{ barbearia.nome }}</h1>
-        <p>&#64;{{ barbearia.nickname }}</p>
-        <p>{{ barbearia.endereco }}</p>
-        <p>{{ barbearia.descricao }}</p>
-        <p><strong>Funcionamento:</strong> {{ barbearia.horaAbertura }} às {{ barbearia.horaFechamento }}</p>
-
-        <div class="galeria">
-          @for (imagem of barbearia.imagens; track imagem) {
-            <img [src]="imagem" [alt]="'Foto de ' + barbearia.nome" />
-          } @empty {
-            <div class="sem-imagem" aria-hidden="true">{{ inicial }}</div>
-          }
-        </div>
-
         @if (confirmado) {
           <p class="sucesso" role="status">{{ mensagem }}</p>
           <a routerLink="/explorar">Buscar outras barbearias</a>
@@ -31,14 +40,27 @@
             }
           </div>
 
-          <h2>Serviços</h2>
+          <h2 id="servicos">Serviços</h2>
           <div class="chips">
-            @for (servico of servicosAtivos; track servico.id) {
+            @for (servico of servicosIndividuais; track servico.id) {
               <button type="button" class="chip" [class.ativo]="servicoIds.includes(servico.id)" (click)="alternarServico(servico.id)">
-                {{ servico.nome }}@if (servico.ehPacote) { · Pacote } · {{ servico.duracaoMinutos }} min · R$ {{ servico.preco.toFixed(2).replace('.', ',') }}
+                {{ servico.nome }} · {{ servico.duracaoMinutos }} min · R$ {{ servico.preco.toFixed(2).replace('.', ',') }}
               </button>
+            } @empty {
+              <p>Nenhum serviço individual disponível.</p>
             }
           </div>
+
+          @if (pacotesAtivos.length) {
+            <h2>Pacotes</h2>
+            <div class="chips">
+              @for (pacote of pacotesAtivos; track pacote.id) {
+                <button type="button" class="chip" [class.ativo]="servicoIds.includes(pacote.id)" (click)="alternarServico(pacote.id)">
+                  {{ pacote.nome }} · {{ pacote.duracaoMinutos }} min · R$ {{ pacote.preco.toFixed(2).replace('.', ',') }}
+                </button>
+              }
+            </div>
+          }
 
           <h2>Data</h2>
           <div class="seletor-dias">
@@ -69,12 +91,24 @@
         @if (mensagem && !confirmado) {
           <p class="aviso" role="alert">{{ mensagem }}</p>
         }
+        <section id="avaliacoes" class="sobre">
+          <h2>Avaliações</h2>
+          <p>As avaliações ainda não estão disponíveis.</p>
+        </section>
+        <section id="sobre" class="sobre">
+          <h2>Sobre</h2>
+          <p>{{ barbearia.descricao || 'Esta barbearia ainda não adicionou uma descrição.' }}</p>
+          <p><strong>Endereço:</strong> {{ barbearia.endereco }} · <a [href]="rotaMaps" target="_blank" rel="noopener noreferrer">Como chegar</a></p>
+          <p><strong>Funcionamento:</strong> {{ barbearia.horaAbertura }} às {{ barbearia.horaFechamento }}</p>
+        </section>
       </div>
 
       @if (!confirmado) {
         <aside class="resumo">
-          <h2>Resumo</h2>
-          <p>{{ barbearia.nome }}</p>
+          <h2>{{ barbearia.nome }}</h2>
+          <p>{{ barbearia.endereco }}</p>
+          <p>Funcionamento: {{ barbearia.horaAbertura }} às {{ barbearia.horaFechamento }}</p>
+          <p>Resumo do agendamento</p>
           @if (servicosSelecionados.length > 0) {
             <ul class="carrinho">
               @for (servico of servicosSelecionados; track servico.id) {
@@ -124,5 +158,9 @@
         </aside>
       }
     </div>
+  } @else if (carregando) {
+    <p>Carregando...</p>
+  } @else if (mensagem) {
+    <p class="aviso" role="alert">{{ mensagem }}</p>
   }
 </main>

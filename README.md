@@ -38,6 +38,18 @@ Se o backend não estiver no ar, as telas que carregam dados ficam vazias ou com
 
 Para usar outra porta: `npx ng serve --port 4300`.
 
+## Áreas de acesso
+
+- Parceiros entram em `/partner/entrar` e acessam o painel em `/partner/painel`. A agenda permite selecionar barbeiro e dia, consultar agendamentos e criar ou remover bloqueios.
+- O painel está dividido em `/partner/painel/agenda`, `/partner/painel/barbeiros`, `/partner/painel/pagina`, `/partner/painel/feedbacks`, `/partner/painel/servicos` e `/partner/painel/pacotes`. Feedbacks ainda não estão disponíveis.
+- Em Barbeiros, o parceiro pode editar nomes ou remover profissionais sem agendamentos confirmados futuros ou em andamento. A remoção preserva o histórico.
+- Em Página, o nome pode ser alterado e o endereço é preenchido pelo ViaCEP. O backend usa a BrasilAPI para obter coordenadas aproximadas pelo CEP, não pelo número. Sem coordenadas disponíveis, o endereço não é salvo.
+- Serviços e pacotes podem ser editados ou removidos em suas respectivas páginas. Um serviço usado em pacote ativo não pode ser removido até que o pacote seja alterado ou removido.
+- O anúncio só aparece para clientes após cadastrar endereço validado, foto, barbeiro e serviço ativo. Endereços existentes precisam ser confirmados novamente após a migração.
+- Clientes entram em `/cliente/entrar`, cadastram-se em `/cliente/cadastro` e acessam a busca em `/explorar`.
+- Os endereços antigos `/painel` e `/barbeiro/entrar` ou `/barbeiro/cadastro` redirecionam para a área de parceiros.
+- Na primeira visita é apresentada uma escolha sobre armazenamento opcional. A sessão e a preferência usam armazenamento necessário; atualmente não há cookies opcionais. Caso sejam incluídos, informe suas finalidades e solicite nova escolha antes de ativá-los.
+
 ## Build de produção
 
 ```bash

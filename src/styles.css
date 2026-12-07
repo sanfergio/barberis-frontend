@@ -119,5 +119,33 @@ label {
   color: #15803d;
 }
 
+.preferencias-cookies {
+  background: transparent;
+  color: white;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.preferencias-cookies:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+.preferencias-fora-rodape {
+  margin: 1rem;
+  background: transparent;
+  color: var(--cinza);
+  text-decoration: underline;
+}
+
+.preferencias-fora-rodape:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .preferencias-fora-rodape { margin-bottom: 5rem; }
+}
+
 
 

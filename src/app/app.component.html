@@ -1,1 +1,7 @@
 <router-outlet />
+@if (mostrarRodape) {
+  <app-footer><button type="button" class="preferencias-cookies" (click)="cookies.abrir()">Preferências de cookies</button></app-footer>
+} @else {
+  <button type="button" class="preferencias-fora-rodape" (click)="cookies.abrir()">Preferências de cookies</button>
+}
+<app-cookie-consent #cookies />

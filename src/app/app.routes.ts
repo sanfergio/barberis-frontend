@@ -7,15 +7,25 @@ import { ClientLoginComponent } from './pages/client/login/client-login.componen
 import { ClientRegisterComponent } from './pages/client/register/client-register.component';
 import { BarberLoginComponent } from './pages/barber/login/barber-login.component';
 import { BarberRegisterComponent } from './pages/barber/register/barber-register.component';
-import { papelGuard } from './core/auth/auth.guard';
+import { papelGuard, publicoGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
-  { path: '', component: LandingComponent },
-  { path: 'explorar', component: ExploreComponent },
-  { path: 'barbearias/:nickname', component: BarbershopComponent },
-  { path: 'painel', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')] },
-  { path: 'barbeiro/entrar', component: BarberLoginComponent },
-  { path: 'barbeiro/cadastro', component: BarberRegisterComponent },
+  { path: '', component: LandingComponent, canActivate: [publicoGuard] },
+  { path: 'explorar', component: ExploreComponent, canActivate: [publicoGuard] },
+  { path: 'barbearias/:nickname', component: BarbershopComponent, canActivate: [publicoGuard] },
+  { path: 'partner', pathMatch: 'full', redirectTo: '/partner/painel/agenda' },
+  { path: 'partner/painel', pathMatch: 'full', redirectTo: '/partner/painel/agenda' },
+  { path: 'partner/painel/agenda', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'agenda' } },
+  { path: 'partner/painel/barbeiros', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'barbeiros' } },
+  { path: 'partner/painel/pagina', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'pagina' } },
+  { path: 'partner/painel/feedbacks', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'feedbacks' } },
+  { path: 'partner/painel/servicos', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'servicos' } },
+  { path: 'partner/painel/pacotes', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'pacotes' } },
+  { path: 'partner/entrar', component: BarberLoginComponent },
+  { path: 'partner/cadastro', component: BarberRegisterComponent },
+  { path: 'painel', redirectTo: 'partner/painel', pathMatch: 'full' },
+  { path: 'barbeiro/entrar', redirectTo: 'partner/entrar', pathMatch: 'full' },
+  { path: 'barbeiro/cadastro', redirectTo: 'partner/cadastro', pathMatch: 'full' },
   { path: 'cliente/entrar', component: ClientLoginComponent },
   { path: 'cliente/cadastro', component: ClientRegisterComponent }
 ];

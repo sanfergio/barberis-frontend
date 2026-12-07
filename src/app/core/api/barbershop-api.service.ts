@@ -9,6 +9,8 @@ import {
   BarbeariaPerfilRequest,
   BarbeariaRequest,
   BarbeariaResumo,
+  Bloqueio,
+  BloqueioRequest,
   CancelarAgendamentoRequest,
   ImagemRequest,
   Profissional,
@@ -36,6 +38,10 @@ export class BarbershopApiService {
     return this.http.get<BarbeariaDetalhe>(`/api/barbearias/${id}`).pipe(timeout(TEMPO_LIMITE_MS));
   }
 
+  detalharMinha(id: number) {
+    return this.http.get<BarbeariaDetalhe>(`/api/barbearias/minhas/${id}`).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
   detalharPorNickname(nickname: string) {
     return this.http.get<BarbeariaDetalhe>(`/api/barbearias/apelido/${nickname}`).pipe(timeout(TEMPO_LIMITE_MS));
   }
@@ -45,19 +51,35 @@ export class BarbershopApiService {
   }
 
   criarBarbearia(request: BarbeariaRequest) {
-    return this.http.post<Barbearia>('/api/barbearias', request).pipe(timeout(TEMPO_LIMITE_MS));
+    return this.http.post<Barbearia>('/api/barbearias', request).pipe(timeout(15000));
   }
 
   adicionarProfissional(barbeariaId: number, request: ProfissionalRequest) {
     return this.http.post<Profissional>(`/api/barbearias/${barbeariaId}/profissionais`, request).pipe(timeout(TEMPO_LIMITE_MS));
   }
 
+  atualizarProfissional(barbeariaId: number, profissionalId: number, request: ProfissionalRequest) {
+    return this.http.put<Profissional>(`/api/barbearias/${barbeariaId}/profissionais/${profissionalId}`, request).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  removerProfissional(barbeariaId: number, profissionalId: number) {
+    return this.http.delete<void>(`/api/barbearias/${barbeariaId}/profissionais/${profissionalId}`).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
   criarServico(barbeariaId: number, request: ServicoRequest) {
     return this.http.post<Servico>(`/api/barbearias/${barbeariaId}/servicos`, request).pipe(timeout(TEMPO_LIMITE_MS));
   }
 
+  atualizarServico(barbeariaId: number, id: number, request: ServicoRequest) {
+    return this.http.put<Servico>(`/api/barbearias/${barbeariaId}/servicos/${id}`, request).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  removerServico(barbeariaId: number, id: number) {
+    return this.http.delete<void>(`/api/barbearias/${barbeariaId}/servicos/${id}`).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
   atualizarPerfil(barbeariaId: number, request: BarbeariaPerfilRequest) {
-    return this.http.put<void>(`/api/barbearias/${barbeariaId}`, request).pipe(timeout(TEMPO_LIMITE_MS));
+    return this.http.put<void>(`/api/barbearias/${barbeariaId}`, request).pipe(timeout(15000));
   }
 
   adicionarImagem(barbeariaId: number, request: ImagemRequest) {
@@ -92,5 +114,18 @@ export class BarbershopApiService {
   agenda(profissionalId: number, data: string) {
     const params = new HttpParams().set('profissionalId', profissionalId).set('data', data);
     return this.http.get<Agendamento[]>('/api/agenda', { params }).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  bloqueios(profissionalId: number, data: string) {
+    const params = new HttpParams().set('profissionalId', profissionalId).set('data', data);
+    return this.http.get<Bloqueio[]>('/api/agenda/bloqueios', { params }).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  criarBloqueio(request: BloqueioRequest) {
+    return this.http.post<Bloqueio>('/api/agenda/bloqueios', request).pipe(timeout(TEMPO_LIMITE_MS));
+  }
+
+  removerBloqueio(id: number) {
+    return this.http.delete<void>(`/api/agenda/bloqueios/${id}`).pipe(timeout(TEMPO_LIMITE_MS));
   }
 }

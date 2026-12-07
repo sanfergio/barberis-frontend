@@ -3,13 +3,14 @@ import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../components/header/header.component';
+import { BackButtonComponent } from '../../components/back-button/back-button.component';
 import { AuthService } from '../../core/auth/auth.service';
 import { BarbershopApiService } from '../../core/api/barbershop-api.service';
 import { BarbeariaDetalhe } from '../../core/models/models';
 
 @Component({
     selector: 'app-barbershop',
-    imports: [FormsModule, RouterLink, HeaderComponent],
+    imports: [FormsModule, RouterLink, HeaderComponent, BackButtonComponent],
     templateUrl: './barbershop.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './barbershop.component.css'
@@ -29,6 +30,7 @@ export class BarbershopComponent implements OnInit {
   carregando = false;
   confirmado = false;
   mensagem = '';
+  mostrarTodasFotos = false;
   entrandoNoCheckout = false;
   modoCadastroCheckout = false;
   nomeCheckout = '';
@@ -45,7 +47,11 @@ export class BarbershopComponent implements OnInit {
         this.barbearia = barbearia;
         this.carregando = false;
       },
-      error: () => this.falhar('Não foi possível carregar a barbearia.')
+      error: (erro: unknown) => this.falhar(
+        erro instanceof HttpErrorResponse && erro.status === 404
+          ? 'Esta barbearia não foi encontrada ou seu anúncio ainda não está disponível.'
+          : 'Não foi possível carregar a barbearia. Tente novamente.'
+      )
     });
   }
 
@@ -63,6 +69,22 @@ export class BarbershopComponent implements OnInit {
 
   get servicosAtivos() {
     return this.barbearia?.servicos.filter(s => s.ativo) ?? [];
+  }
+
+  get servicosIndividuais() {
+    return this.servicosAtivos.filter(s => !s.ehPacote);
+  }
+
+  get pacotesAtivos() {
+    return this.servicosAtivos.filter(s => s.ehPacote);
+  }
+
+  get rotaMaps(): string {
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(this.barbearia?.endereco ?? '')}`;
+  }
+
+  irPara(secao: string): void {
+    document.getElementById(secao)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   get profissionalSelecionado() {

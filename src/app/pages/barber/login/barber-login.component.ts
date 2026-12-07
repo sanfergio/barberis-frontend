@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/auth/auth-error';
 import { HeaderComponent } from '../../../components/header/header.component';
+import { BackButtonComponent } from '../../../components/back-button/back-button.component';
 
 @Component({
     selector: 'app-barber-login',
-    imports: [FormsModule, RouterLink, HeaderComponent],
+    imports: [FormsModule, RouterLink, HeaderComponent, BackButtonComponent],
     templateUrl: './barber-login.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './barber-login.component.css'

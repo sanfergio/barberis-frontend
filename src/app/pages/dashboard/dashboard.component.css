@@ -1,3 +1,251 @@
 :host {
   display: block;
 }
+
+.pagina {
+  max-width: 1080px;
+  gap: 1.25rem;
+}
+
+.pagina h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.menu-painel {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
+}
+
+.menu-painel a {
+  flex: none;
+  padding: 0.55rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  color: var(--azul-escuro);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.menu-painel a:hover {
+  border-color: var(--dourado);
+}
+
+.menu-painel a.ativo {
+  background: var(--dourado);
+  border-color: var(--dourado);
+}
+
+.menu-painel a:focus-visible,
+.navegacao-mobile a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 3px;
+}
+
+.identidade-barbearia h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.identidade-barbearia p {
+  margin: 0.25rem 0 0;
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.resumo-painel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.indicador,
+.cartao {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: var(--branco);
+  padding: 1rem;
+}
+
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--azul-escuro);
+  font-size: 0.875rem;
+}
+
+.indicador strong {
+  font-size: 1.4rem;
+}
+
+.indicador small {
+  color: #64748b;
+}
+
+.cartao h2 {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+}
+
+.cartao label {
+  color: var(--azul-escuro);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.cartao input:not([type="checkbox"]),
+.cartao select,
+.cartao textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: var(--branco);
+  font: inherit;
+}
+
+.cartao button {
+  min-height: 40px;
+}
+
+.cartao ul {
+  padding-left: 1.25rem;
+}
+
+.cartao .lista-barbeiros {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+
+.lista-barbeiros li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.lista-barbeiros li span {
+  flex: 1;
+}
+
+.cartao input[readonly] {
+  background: #f1f5f9;
+}
+
+.agenda-conteudo {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr);
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.mes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-transform: capitalize;
+}
+
+.dias-semana, .dias {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  text-align: center;
+  margin-top: 0.5rem;
+}
+
+.dias-semana {
+  font-size: 0.75rem;
+}
+
+.dias button {
+  background: #f1f5f9;
+  color: var(--azul-escuro);
+  padding: 0.6rem 0;
+}
+
+.dias button.selecionado {
+  background: var(--dourado);
+  font-weight: 700;
+}
+
+.evento {
+  border-left: 4px solid var(--dourado);
+  background: #f8fafc;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.evento p {
+  margin: 0.35rem 0;
+}
+
+.bloqueio {
+  border-color: #b45309;
+}
+
+.navegacao-mobile {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .pagina {
+    padding: 1.25rem 1rem calc(5.5rem + env(safe-area-inset-bottom));
+  }
+
+  .agenda-conteudo {
+    grid-template-columns: 1fr;
+  }
+
+  .navegacao-mobile {
+    position: fixed;
+    z-index: 999;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    padding: 0.5rem 0 calc(0.5rem + env(safe-area-inset-bottom));
+    background: var(--azul-escuro);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.12);
+  }
+
+  .navegacao-mobile a {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    min-height: 44px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.75rem;
+  }
+
+  .navegacao-mobile a.ativo {
+    color: var(--dourado);
+  }
+
+  .navegacao-mobile a:focus-visible {
+    outline-color: var(--dourado);
+    outline-offset: -3px;
+  }
+
+  .navegacao-mobile svg {
+    width: 21px;
+    height: 21px;
+  }
+}

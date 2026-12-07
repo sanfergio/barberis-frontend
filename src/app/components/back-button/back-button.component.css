@@ -1,0 +1,58 @@
+:host {
+  display: block;
+  max-width: 720px;
+  margin: 1.5rem auto 0;
+  padding: 0 1.5rem;
+}
+
+:host(.largo) {
+  max-width: 1080px;
+}
+
+:host(.acesso) {
+  max-width: 420px;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.03);
+  color: var(--cinza);
+  font-weight: 500;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+svg {
+  flex: none;
+  transition: transform 0.2s ease;
+}
+
+button:hover {
+  background: rgba(212, 175, 55, 0.16);
+  border-color: rgba(212, 175, 55, 0.5);
+  color: var(--azul-escuro);
+}
+
+button:hover svg {
+  transform: translateX(-4px);
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--azul-escuro);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button, svg {
+    transition: none;
+  }
+}

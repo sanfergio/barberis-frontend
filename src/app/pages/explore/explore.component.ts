@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { HeaderComponent } from '../../components/header/header.component'; 
+import { BackButtonComponent } from '../../components/back-button/back-button.component';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -9,7 +10,7 @@ import { Agendamento, BarbeariaResumo } from '../../core/models/models';
 
 @Component({
     selector: 'app-explore',
-    imports: [FormsModule, RouterLink, HeaderComponent],
+    imports: [FormsModule, RouterLink, HeaderComponent, BackButtonComponent],
     templateUrl: './explore.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './explore.component.css'

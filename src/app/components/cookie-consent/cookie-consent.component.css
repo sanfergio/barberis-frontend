@@ -1,0 +1,21 @@
+.consentimento {
+  position: fixed;
+  z-index: 1100;
+  left: 1rem;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: 760px;
+  margin: auto;
+  padding: 1.25rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, .2);
+}
+
+h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+p { margin: 0 0 1rem; line-height: 1.5; }
+.acoes { display: flex; flex-wrap: wrap; gap: .75rem; }
+button { min-height: 44px; }
+.recusar { background: white; color: var(--azul-escuro); border: 1px solid #94a3b8; }
+button:focus-visible { outline: 2px solid var(--dourado); outline-offset: 3px; }

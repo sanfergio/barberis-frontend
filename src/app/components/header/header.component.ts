@@ -19,6 +19,10 @@ export class HeaderComponent {
   readonly menuAberto = signal(false);
   readonly rolado = signal(false);
 
+  get areaParceiro(): boolean {
+    return this.auth.sessao()?.papel === 'Barbeiro' || this.router.url.startsWith('/partner');
+  }
+
   @HostListener('window:scroll')
   aoRolar(): void {
     this.rolado.set(window.scrollY > LIMITE_ROLAGEM_PX);
@@ -45,7 +49,8 @@ export class HeaderComponent {
   }
 
   sair(): void {
+    const destino = this.areaParceiro ? '/partner/entrar' : '/';
     this.auth.sair();
-    this.router.navigateByUrl('/');
+    this.router.navigateByUrl(destino);
   }
 }

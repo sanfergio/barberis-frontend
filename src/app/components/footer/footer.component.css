@@ -1,0 +1,8 @@
+footer { background: var(--azul-escuro); color: #e2e8f0; padding: 2rem 1.5rem 1rem; }
+.conteudo, .copyright { max-width: 1080px; margin: auto; }
+.conteudo { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
+strong { color: var(--dourado); font-size: 1.3rem; }
+p { line-height: 1.5; }
+nav { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1rem; }
+a { color: white; }
+.copyright { border-top: 1px solid #475569; margin-top: 1.5rem; padding-top: 1rem; font-size: .85rem; }

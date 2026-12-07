@@ -36,7 +36,7 @@ export class AuthService {
   }
 
   paginaInicial(): string {
-    return this.sessaoAtual()?.papel === 'Barbeiro' ? '/painel' : '/';
+    return this.sessaoAtual()?.papel === 'Barbeiro' ? '/partner/painel' : '/';
   }
 
   private guardar(sessao: Sessao): void {

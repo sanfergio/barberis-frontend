@@ -1,5 +1,5 @@
 <nav [class.scrolled]="rolado()" [class.menu-aberto]="menuAberto()">
-  <a routerLink="/" class="marca" (click)="fecharMenu()">
+  <a [routerLink]="areaParceiro ? '/partner' : '/'" class="marca" (click)="fecharMenu()">
     <img src="assets/logo-barberis.png" alt="Barberis" />
   </a>
   <button
@@ -12,10 +12,15 @@
     <span class="barras" aria-hidden="true"></span>
   </button>
   <div id="menu-principal" class="links" [class.aberto]="menuAberto()">
-    <a routerLink="/explorar" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true, fragment: 'exact' }" (click)="fecharMenu()">Explorar</a>
+    @if (!areaParceiro) {
+      <a routerLink="/explorar" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true, fragment: 'exact' }" (click)="fecharMenu()">Explorar</a>
+    }
     @if (auth.sessao(); as sessao) {
       @if (sessao.papel === 'Barbeiro') {
-        <a routerLink="/painel" routerLinkActive="ativo" (click)="fecharMenu()">Painel</a>
+        <a routerLink="/partner/painel" routerLinkActive="ativo" (click)="fecharMenu()">Painel</a>
+      } @else if (areaParceiro) {
+        <a class="link-entrar" routerLink="/partner/entrar" routerLinkActive="ativo" (click)="fecharMenu()">Entrar</a>
+        <a class="botao-cta" routerLink="/partner/cadastro" routerLinkActive="ativo" (click)="fecharMenu()">Criar conta</a>
       } @else {
         <a routerLink="/explorar" fragment="meus-agendamentos" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true, fragment: 'exact' }" (click)="fecharMenu()">Meus agendamentos</a>
       }
@@ -24,7 +29,7 @@
     } @else {
       <a class="link-entrar" routerLink="/cliente/entrar" routerLinkActive="ativo" (click)="fecharMenu()">Entrar</a>
       <a class="botao-cta" routerLink="/cliente/cadastro" routerLinkActive="ativo" (click)="fecharMenu()">Criar conta</a>
-      <a class="link-entrar" routerLink="/barbeiro/entrar" routerLinkActive="ativo" (click)="fecharMenu()">Área do barbeiro</a>
+      <a class="link-entrar" routerLink="/partner/entrar" routerLinkActive="ativo" (click)="fecharMenu()">Área do parceiro</a>
     }
   </div>
 </nav>

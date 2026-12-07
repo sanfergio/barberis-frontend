@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/auth/auth-error';
 import { HeaderComponent } from '../../../components/header/header.component';
+import { BackButtonComponent } from '../../../components/back-button/back-button.component';
 
 @Component({
     selector: 'app-client-login',
-    imports: [FormsModule, RouterLink, HeaderComponent],
+    imports: [FormsModule, RouterLink, HeaderComponent, BackButtonComponent],
     templateUrl: './client-login.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './client-login.component.css'

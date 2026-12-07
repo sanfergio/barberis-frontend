@@ -65,4 +65,22 @@ describe('BarbershopComponent', () => {
     expect(component.horarios).toEqual(['2027-01-05T09:30:00']);
     expect(component.mensagem).toContain('acabou de ser ocupado');
   });
+
+  it('informa quando o anúncio não existe ou ainda não está disponível', () => {
+    component.ngOnInit();
+    httpMock.expectOne('/api/barbearias/apelido/barbeariacentral').flush(null, { status: 404, statusText: 'Not Found' });
+    expect(component.mensagem).toContain('não foi encontrada ou seu anúncio ainda não está disponível');
+  });
+
+  it('navega às seções do anúncio sem sair da página', () => {
+    fixture.detectChanges();
+    httpMock.expectOne('/api/barbearias/apelido/barbeariacentral').flush(detalhe);
+    fixture.detectChanges();
+    const destino: HTMLElement = fixture.nativeElement.querySelector('#avaliacoes');
+    const rolar = spyOn(destino, 'scrollIntoView');
+    const botao = Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.abas button'))
+      .find(item => item.textContent?.trim() === 'Avaliações')!;
+    botao.click();
+    expect(rolar).toHaveBeenCalled();
+  });
 });
