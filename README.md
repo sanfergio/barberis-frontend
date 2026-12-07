@@ -38,6 +38,12 @@ Se o backend não estiver no ar, as telas que carregam dados ficam vazias ou com
 
 Para usar outra porta: `npx ng serve --port 4300`.
 
+### Produção (Render)
+
+O build de produção (`npm run build`) executa `scripts/gerar-environment.js` antes do `ng build`. Ele lê a variável `API_URL` do ambiente de build e grava `src/environments/environment.ts`, que é usado pelo interceptor `apiBaseInterceptor` para prefixar as chamadas `/api`. Sem `API_URL`, as chamadas ficam relativas (usadas pelo proxy do `ng serve` e pelo nginx do Docker).
+
+No Render, defina `API_URL` no Static Site com a URL pública do backend, sem barra final. O arquivo `public/_redirects` envia todas as rotas para `index.html`, para que o refresh em rotas como `/explorar` funcione.
+
 ## Build de produção
 
 ```bash
