@@ -28,7 +28,13 @@ npm start
 
 3. Acesse `http://localhost:4200`.
 
-O `npm start` roda `ng serve` com o arquivo `proxy.conf.json`. Todas as chamadas para `/api` são encaminhadas para `http://localhost:5000`, então não é preciso configurar URL da API. Se o backend não estiver no ar, as telas que carregam dados ficam vazias ou com erro.
+O `npm start` roda `ng serve` com o arquivo `proxy.conf.js`. Todas as chamadas para `/api` são encaminhadas para o endereço definido em `API_URL` no arquivo `.env` (padrão `http://localhost:5000`). Para apontar para outro backend ou porta, edite a variável:
+
+```bash
+cp .env.example .env
+```
+
+Se o backend não estiver no ar, as telas que carregam dados ficam vazias ou com erro.
 
 Para usar outra porta: `npx ng serve --port 4300`.
 
