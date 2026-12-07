@@ -3,10 +3,11 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/auth/auth-error';
+import { HeaderComponent } from '../../../components/header/header.component';
 
 @Component({
     selector: 'app-client-login',
-    imports: [FormsModule, RouterLink],
+    imports: [FormsModule, RouterLink, HeaderComponent],
     templateUrl: './client-login.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './client-login.component.css'
