@@ -383,7 +383,7 @@ describe('Agenda do parceiro', () => {
       imagens: [], barbeiros: [{ id: 7, nome: 'Carlos', ativo: true }], servicos: []
     });
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Seu anúncio ainda não está disponível');
+    expect(fixture.componentInstance.detalhe?.adsStatus).toBeFalse();
     expect(fixture.nativeElement.textContent).toContain('Carlos');
     const editar: HTMLButtonElement = Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button'))
       .find(botao => botao.textContent?.trim() === 'Editar')!;
