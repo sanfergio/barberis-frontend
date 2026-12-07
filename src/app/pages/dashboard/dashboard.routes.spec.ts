@@ -5,6 +5,8 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { AuthService } from '../../core/auth/auth.service';
+import { NotificationsService } from '../../core/notifications/notifications.service';
+import { signal } from '@angular/core';
 
 describe('Páginas do painel', () => {
   let http: HttpTestingController;
@@ -13,7 +15,8 @@ describe('Páginas do painel', () => {
     localStorage.clear();
     localStorage.setItem('barberis.sessao', JSON.stringify({ token: 't', nome: 'Parceiro', papel: 'Barbeiro', telefone: null }));
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideHttpClient(withXhr()), provideHttpClientTesting()]
+      providers: [provideRouter(routes), provideHttpClient(withXhr()), provideHttpClientTesting(),
+        { provide: NotificationsService, useValue: { naoLidas: signal(0) } }]
     });
     http = TestBed.inject(HttpTestingController);
   });

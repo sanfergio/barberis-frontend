@@ -120,6 +120,19 @@ export interface LembreteParceiro {
   emailEnviado: boolean;
 }
 
+export interface NotificacaoParceiro {
+  id: number;
+  tipo: 'confirmado' | 'cancelado' | 'remarcado';
+  barbearia: string;
+  cliente: string;
+  profissional: string;
+  servicos: string[];
+  dataHora: string;
+  dataHoraAnterior: string | null;
+  criadoEm: string;
+  lida: boolean;
+}
+
 export interface AgendamentoItem {
   servicoId: number;
   nome: string;

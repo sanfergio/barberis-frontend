@@ -3,10 +3,48 @@
   <a routerLink="/partner/painel/agenda" class="voltar">← Voltar ao painel</a>
   <header class="titulo">
     <span class="marca-titulo">BARBERIS • PAINEL</span>
-    <h1>Lembretes</h1>
-    <p>Acompanhe os agendamentos confirmados das próximas 24 horas e o envio dos lembretes por e-mail.</p>
+    <h1>Notificações</h1>
+    <p>Acompanhe as atualizações dos agendamentos e os próximos lembretes.</p>
   </header>
 
+  @if (!notificacoes.conectado()) {
+    <p class="observacao" role="status">Reconectando notificações em tempo real. <button type="button" (click)="notificacoes.carregar()">Atualizar agora</button></p>
+  }
+  @if (notificacoes.erro()) {
+    <div class="vazio" role="alert">
+      <p>{{ notificacoes.erro() }}</p>
+      <button type="button" (click)="notificacoes.carregar()">Tentar novamente</button>
+    </div>
+  }
+  <section class="eventos" aria-label="Atualizações dos agendamentos">
+    <h2>Atualizações</h2>
+    @if (!notificacoes.notificacoes().length && !notificacoes.erro()) {
+      <p class="observacao">Nenhuma notificação recebida ainda.</p>
+    }
+    <div class="lista">
+      @for (evento of notificacoes.notificacoes(); track evento.id) {
+        <article class="lembrete" [class.nao-lida]="!evento.lida">
+          <div class="topo">
+            <span class="icone" aria-hidden="true">✦</span>
+            <div><h2>{{ titulo(evento.tipo) }}</h2><p>{{ evento.cliente }} • {{ evento.barbearia }}</p></div>
+            @if (!evento.lida) {
+              <button type="button" class="estado" (click)="notificacoes.marcarLida(evento.id)">Marcar como lida</button>
+            }
+          </div>
+          <dl>
+            <div><dt>Data e horário</dt><dd>{{ data(evento.dataHora) }}</dd></div>
+            @if (evento.dataHoraAnterior) {
+              <div><dt>Horário anterior</dt><dd>{{ data(evento.dataHoraAnterior) }}</dd></div>
+            }
+            <div><dt>Profissional</dt><dd>{{ evento.profissional }}</dd></div>
+            <div><dt>Serviços</dt><dd>{{ evento.servicos.join(', ') }}</dd></div>
+          </dl>
+        </article>
+      }
+    </div>
+  </section>
+
+  <h2>Próximos lembretes</h2>
   @if (carregando) {
     <p role="status">Carregando lembretes...</p>
   } @else if (erro) {

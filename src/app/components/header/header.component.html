@@ -5,6 +5,9 @@
   @if (auth.sessao()?.papel === 'Barbeiro') {
     <a class="notificacoes" routerLink="/partner/painel/lembretes" routerLinkActive="ativo" aria-label="Ver lembretes" title="Lembretes" (click)="fecharMenu()">
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+      @if (notificacoes.naoLidas() > 0) {
+        <span class="contador" [attr.aria-label]="notificacoes.naoLidas() + ' notificações não lidas'">{{ notificacoes.naoLidas() > 99 ? '99+' : notificacoes.naoLidas() }}</span>
+      }
     </a>
   }
   <button

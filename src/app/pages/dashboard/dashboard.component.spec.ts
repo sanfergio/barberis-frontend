@@ -4,6 +4,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { DashboardComponent } from './dashboard.component';
 import { authInterceptor } from '../../core/auth/auth.interceptor';
+import { NotificationsService } from '../../core/notifications/notifications.service';
+import { signal } from '@angular/core';
 
 describe('Agenda do parceiro', () => {
   let component: DashboardComponent;
@@ -14,7 +16,8 @@ describe('Agenda do parceiro', () => {
     localStorage.setItem('barberis.sessao', JSON.stringify({ token: 'token-de-teste', papel: 'Barbeiro' }));
     TestBed.configureTestingModule({
       imports: [DashboardComponent],
-      providers: [provideRouter([]), provideHttpClient(withXhr(), withInterceptors([authInterceptor])), provideHttpClientTesting()]
+      providers: [provideRouter([]), provideHttpClient(withXhr(), withInterceptors([authInterceptor])), provideHttpClientTesting(),
+        { provide: NotificationsService, useValue: { naoLidas: signal(0) } }]
     });
     component = TestBed.createComponent(DashboardComponent).componentInstance;
     http = TestBed.inject(HttpTestingController);
