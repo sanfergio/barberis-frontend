@@ -37,8 +37,8 @@ describe('AuthService e interceptor', () => {
   });
 
   it('AuthService_SolicitarCodigoEnviaEmail', () => {
-    auth.solicitarCodigo('ana@teste.local').subscribe();
-    const req = httpMock.expectOne('/api/auth/codigo');
+    auth.solicitarCodigo('Cliente', 'cadastro', 'ana@teste.local').subscribe();
+    const req = httpMock.expectOne('/api/auth/cliente/cadastro/codigo');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ email: 'ana@teste.local' });
     req.flush(null, { status: 202, statusText: 'Accepted' });

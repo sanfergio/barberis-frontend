@@ -201,7 +201,7 @@ export class BarbershopComponent implements OnInit {
   private solicitarCodigoCheckout(): void {
     this.carregando = true;
     this.mensagem = '';
-    this.auth.solicitarCodigo(this.emailCheckout).subscribe({
+    this.auth.solicitarCodigo('Cliente', this.modoCadastroCheckout ? 'cadastro' : 'login', this.emailCheckout).subscribe({
       next: () => {
         this.carregando = false;
         this.codigoEnviado = true;

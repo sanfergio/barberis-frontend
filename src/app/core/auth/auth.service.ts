@@ -17,9 +17,9 @@ export class AuthService {
 
   readonly sessao = this.sessaoAtual.asReadonly();
 
-  solicitarCodigo(email: string) {
+  solicitarCodigo(papel: Papel, modo: 'login' | 'cadastro', email: string) {
     const request: SolicitarCodigoRequest = { email };
-    return this.http.post<void>('/api/auth/codigo', request);
+    return this.http.post<void>(`/api/auth/${papel.toLowerCase()}/${modo}/codigo`, request);
   }
 
   login(papel: Papel, request: LoginRequest) {

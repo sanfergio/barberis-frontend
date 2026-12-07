@@ -31,7 +31,7 @@ export class ClientLoginComponent implements OnInit {
   solicitarCodigo(): void {
     this.carregando = true;
     this.mensagem = '';
-    this.auth.solicitarCodigo(this.email).subscribe({
+    this.auth.solicitarCodigo('Cliente', 'login', this.email).subscribe({
       next: () => {
         this.carregando = false;
         this.etapa = 'codigo';

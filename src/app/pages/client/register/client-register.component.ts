@@ -33,7 +33,7 @@ export class ClientRegisterComponent implements OnInit {
   solicitarCodigo(): void {
     this.carregando = true;
     this.mensagem = '';
-    this.auth.solicitarCodigo(this.email).subscribe({
+    this.auth.solicitarCodigo('Cliente', 'cadastro', this.email).subscribe({
       next: () => {
         this.carregando = false;
         this.etapa = 'codigo';
