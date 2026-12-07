@@ -110,6 +110,29 @@ export interface AgendamentoRequest {
   dataHoraInicio: string;
 }
 
+export interface LembreteParceiro {
+  id: number;
+  barbearia: string;
+  cliente: string;
+  profissional: string;
+  servicos: string[];
+  dataHoraInicio: string;
+  emailEnviado: boolean;
+}
+
+export interface NotificacaoParceiro {
+  id: number;
+  tipo: 'confirmado' | 'cancelado' | 'remarcado';
+  barbearia: string;
+  cliente: string;
+  profissional: string;
+  servicos: string[];
+  dataHora: string;
+  dataHoraAnterior: string | null;
+  criadoEm: string;
+  lida: boolean;
+}
+
 export interface AgendamentoItem {
   servicoId: number;
   nome: string;
@@ -137,6 +160,14 @@ export interface Bloqueio {
   dataHoraInicio: string;
   dataHoraFim: string;
   motivo: string;
+}
+
+export interface DiaAgenda {
+  data: string;
+  agendado: boolean;
+  cancelado: boolean;
+  confirmado: boolean;
+  concluido: boolean;
 }
 
 export interface BloqueioRequest {
@@ -178,4 +209,7 @@ export interface CadastroRequest {
   email: string;
   telefone: string;
   codigo: string;
+  versaoTermos?: string;
 }
+
+export const VERSAO_TERMOS_USO = '1.0';

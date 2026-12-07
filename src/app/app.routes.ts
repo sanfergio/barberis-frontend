@@ -5,6 +5,7 @@ import { TermsComponent } from './pages/terms/terms.component';
 import { LandingComponent } from './pages/landing/landing.component';
 import { BarbershopComponent } from './pages/barbershop/barbershop.component';
 import { DashboardComponent } from './pages/dashboard/dashboard.component';
+import { RemindersComponent } from './pages/reminders/reminders.component';
 import { ClientLoginComponent } from './pages/client/login/client-login.component';
 import { ClientRegisterComponent } from './pages/client/register/client-register.component';
 import { BarberLoginComponent } from './pages/barber/login/barber-login.component';
@@ -15,12 +16,14 @@ export const routes: Routes = [
   { path: '', component: LandingComponent, canActivate: [publicoGuard] },
   { path: 'explorar', component: ExploreComponent },
   { path: 'cliente/agendamentos', component: AppointmentsComponent, canActivate: [papelGuard('Cliente')] },
+  { path: 'cliente/notificacoes', component: RemindersComponent, canActivate: [papelGuard('Cliente')] },
   { path: 'termos', component: TermsComponent },
   { path: 'barbearias/:nickname', component: BarbershopComponent },
   { path: 'partner/anuncio/:id', component: BarbershopComponent, canActivate: [papelGuard('Barbeiro')], data: { previa: true } },
   { path: 'partner', pathMatch: 'full', redirectTo: '/partner/painel/agenda' },
   { path: 'partner/painel', pathMatch: 'full', redirectTo: '/partner/painel/agenda' },
   { path: 'partner/painel/agenda', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'agenda' } },
+  { path: 'partner/painel/lembretes', component: RemindersComponent, canActivate: [papelGuard('Barbeiro')] },
   { path: 'partner/painel/barbeiros', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'barbeiros' } },
   { path: 'partner/painel/pagina', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'pagina' } },
   { path: 'partner/painel/feedbacks', component: DashboardComponent, canActivate: [papelGuard('Barbeiro')], data: { secao: 'feedbacks' } },

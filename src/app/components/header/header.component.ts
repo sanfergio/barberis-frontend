@@ -1,6 +1,7 @@
 import { Component, inject, signal, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { NotificationsService } from '../../core/notifications/notifications.service';
 
 const LIMITE_MOBILE_PX = 768;
 const LIMITE_ROLAGEM_PX = 20;
@@ -14,6 +15,7 @@ const LIMITE_ROLAGEM_PX = 20;
 })
 export class HeaderComponent {
   readonly auth = inject(AuthService);
+  readonly notificacoes = inject(NotificationsService);
   private readonly router = inject(Router);
 
   readonly menuAberto = signal(false);

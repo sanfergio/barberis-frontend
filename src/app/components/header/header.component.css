@@ -54,6 +54,31 @@ nav.scrolled .marca img {
   gap: 0.25rem;
 }
 
+nav .notificacoes {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+  padding: 0.6rem;
+  color: var(--azul-escuro);
+  opacity: 1;
+}
+
+nav .contador {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.15rem;
+  padding: .15rem;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: white;
+  font-size: .65rem;
+  line-height: 1;
+  text-align: center;
+}
+
 nav a {
   color: var(--cinza);
   text-decoration: none;

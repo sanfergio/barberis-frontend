@@ -4,6 +4,8 @@ import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { BarbershopComponent } from './barbershop.component';
 import { AuthService } from '../../core/auth/auth.service';
+import { NotificationsService } from '../../core/notifications/notifications.service';
+import { signal } from '@angular/core';
 
 describe('BarbershopComponent', () => {
   let fixture: ComponentFixture<BarbershopComponent>;
@@ -34,6 +36,7 @@ describe('BarbershopComponent', () => {
         provideRouter([]),
         provideHttpClient(withXhr()),
         provideHttpClientTesting(),
+        { provide: NotificationsService, useValue: { naoLidas: signal(0) } },
         { provide: ActivatedRoute, useValue: { snapshot: { data: {}, paramMap: convertToParamMap({ nickname: 'barbeariacentral' }) } } }
       ]
     });

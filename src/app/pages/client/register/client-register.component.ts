@@ -5,6 +5,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { mensagemDeErro } from '../../../core/auth/auth-error';
 import { HeaderComponent } from '../../../components/header/header.component';
 import { BackButtonComponent } from '../../../components/back-button/back-button.component';
+import { VERSAO_TERMOS_USO } from '../../../core/models/models';
 
 @Component({
     selector: 'app-client-register',
@@ -58,7 +59,7 @@ export class ClientRegisterComponent implements OnInit {
     }
     this.carregando = true;
     this.mensagem = '';
-    this.auth.cadastro('Cliente', { nome: this.nome, email: this.email, telefone: this.telefone, codigo: this.codigo }).subscribe({
+    this.auth.cadastro('Cliente', { nome: this.nome, email: this.email, telefone: this.telefone, codigo: this.codigo, versaoTermos: VERSAO_TERMOS_USO }).subscribe({
       next: () => this.router.navigateByUrl(this.auth.paginaInicial()),
       error: (erro: unknown) => {
         this.carregando = false;

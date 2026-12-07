@@ -12,16 +12,16 @@
   </nav>
 
   @if (erroCarregamento) {
-    <section class="cartao" role="alert">
-      <p>{{ erroCarregamento }}</p>
-      <button type="button" (click)="carregarBarbearia()">Tentar novamente</button>
-      <a routerLink="/partner/entrar">Entrar novamente</a>
-    </section>
+  <section class="cartao" role="alert">
+    <p>{{ erroCarregamento }}</p>
+    <button type="button" (click)="carregarBarbearia()">Tentar novamente</button>
+    <a routerLink="/partner/entrar">Entrar novamente</a>
+  </section>
   }
 
   @if (!barbearia && !carregando && !erroCarregamento) {
-    <p>O cadastro de novas barbearias está temporariamente indisponível.</p>
-    <!--
+  <p>O cadastro de novas barbearias está temporariamente indisponível.</p>
+  <!--
     <form class="cartao" (ngSubmit)="criarBarbearia()">
       <h2>Cadastre sua barbearia</h2>
       <label>
@@ -40,288 +40,344 @@
   }
 
   @if (barbearia && detalhe && !erroCarregamento) {
-    <div class="identidade-barbearia">
-      @if (detalhe.imagens[0]) {
-        <img class="foto-perfil" [src]="detalhe.imagens[0]" [alt]="'Foto de perfil de ' + detalhe.nome" />
-      }
-      <h2>{{ detalhe.nome }}</h2>
-      <p>{{ detalhe.endereco }}</p>
-      <a [routerLink]="['/partner/anuncio', detalhe.id]">Visualizar meu anúncio</a>
-      @if (detalhe.adsStatus) {
-        <p>Seu anúncio está disponível para clientes.</p>
-      } @else {
-        <p>Seu anúncio ainda não está disponível.</p>
-        @if (!detalhe.enderecoValidado) {
-          <p>Confirme o CEP e o número do endereço em Página para revalidá-lo.</p>
-          @if (secao !== 'pagina') {
-            <a routerLink="/partner/painel/pagina">Confirmar endereço</a>
-          }
+
+  @if (secao === 'agenda') {
+  <section class="cartao agenda">
+    <h2>Agenda</h2>
+    <label>
+      Barbeiro
+      <select name="profissional" [(ngModel)]="profissionalId" (ngModelChange)="consultarAgenda()"
+        [disabled]="salvandoBloqueio">
+        <option [ngValue]="null">Selecione um barbeiro</option>
+        @for (barbeiro of detalhe.barbeiros; track barbeiro.id) {
+        <option [ngValue]="barbeiro.id">{{ barbeiro.nome }}</option>
         }
-        @if (!detalhe.imagens.length) { <p>Adicione uma foto em Página.</p> }
-        @if (!detalhe.barbeiros.length) { <p>Adicione um barbeiro.</p> }
-        @if (!detalhe.servicos.length) { <p>Adicione um serviço ou pacote ativo.</p> }
-      }
+      </select>
+    </label>
+    <div class="acoes-agenda" role="group" aria-label="Período da agenda">
+      <button type="button" [class.ativo]="visualizacaoAgenda === 'dia'"
+        [attr.aria-pressed]="visualizacaoAgenda === 'dia'" (click)="selecionarVisualizacaoAgenda('dia')">Dia</button>
+      <button type="button" [class.ativo]="visualizacaoAgenda === 'semana'"
+        [attr.aria-pressed]="visualizacaoAgenda === 'semana'"
+        (click)="selecionarVisualizacaoAgenda('semana')">Semana</button>
     </div>
-    <div class="resumo-painel" aria-label="Resumo da barbearia">
-      <div class="indicador">
-        <span>Barbeiros</span>
-        <strong>{{ detalhe.barbeiros.length }}</strong>
-        <small>Profissionais cadastrados</small>
+    <div class="agenda-conteudo">
+      <div class="calendario">
+        <div class="mes">
+          <button type="button" (click)="mudarMes(-1)" [disabled]="salvandoBloqueio"
+            aria-label="Mês anterior">‹</button>
+          <strong>{{ mesAgenda }}</strong>
+          <button type="button" (click)="mudarMes(1)" [disabled]="salvandoBloqueio" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="dias-semana" aria-hidden="true">
+          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+        </div>
+        <div class="dias">
+          @for (dia of diasCalendario; track $index) {
+          @if (dia) {
+          <button type="button" [class.selecionado]="dia === data"
+            [class.com-agendamento]="estadoDoDia(dia)?.confirmado" [class.com-concluido]="estadoDoDia(dia)?.concluido"
+            [class.com-cancelamento]="estadoDoDia(dia)?.cancelado" [attr.aria-label]="descricaoDoDia(dia)"
+            [attr.aria-pressed]="dia === data" [disabled]="salvandoBloqueio" (click)="selecionarDia(dia)">{{
+            +dia.slice(8, 10) }}</button>
+          } @else {
+          <span></span>
+          }
+          }
+        </div>
+        <p class="legenda-agenda">🟡 Agendado · 🟢 Concluído · 🔴 Cancelado</p>
       </div>
-      <div class="indicador">
-        <span>Serviços e pacotes</span>
-        <strong>{{ detalhe.servicos.length }}</strong>
-        <small>Itens cadastrados</small>
+      <div class="eventos">
+        <h3>{{ visualizacaoAgenda === 'semana' ? intervaloSemana : dataCurta(data) }}</h3>
+        @if (profissionalId === null) {
+        <p>Selecione um barbeiro para visualizar a agenda.</p>
+        } @else if (carregandoAgenda) {
+        <p>Carregando agenda...</p>
+        } @else if (agendaFalhou) {
+        <p>Agenda indisponível. <button type="button" (click)="consultarAgenda()">Tentar novamente</button></p>
+        } @else {
+        <h4>Agendamentos</h4>
+        @for (agendamento of agendamentos; track agendamento.id) {
+        <article class="evento" [class.cancelado]="agendamento.status  === 'cancelado'"
+          [class.concluido]="agendamento.status === 'concluido'">
+          <strong>
+            @if (visualizacaoAgenda === 'semana') { {{ dataCurta(agendamento.dataHoraInicio.slice(0, 10)) }} · }
+            {{ agendamento.dataHoraInicio.slice(11, 16) }}–{{ agendamento.dataHoraFim.slice(11, 16) }} · {{
+            agendamento.clienteNome }}
+          </strong>
+          <p>Barbeiro: {{ agendamento.profissionalNome }}</p>
+          <p>Serviços: {{ nomesServicos(agendamento) }}</p>
+          <p>Valor: R$ {{ agendamento.total.toFixed(2).replace('.', ',') }}</p>
+          <p>Status: <strong class="status-agendamento">{{ agendamento.status === 'confirmado' ? 'Agendado' :
+              agendamento.status }}</strong></p>
+          <div class="acoes-agendamento">
+            <button type="button" [disabled]="alterandoAgendamento"
+              (click)="iniciarRemarcacao(agendamento)">Remarcar</button>
+            @if (agendamento.status === 'confirmado') {
+            <button type="button" [disabled]="alterandoAgendamento"
+              (click)="cancelarAgendamento(agendamento)">Cancelar</button>
+            }
+          </div>
+          @if (remarcandoAgendamento?.id === agendamento.id) {
+          <form (ngSubmit)="confirmarRemarcacao()">
+            <label>Nova data <input type="date" name="dataRemarcacao" [(ngModel)]="dataRemarcacao" required /></label>
+            <label>Novo horário <input type="time" name="horaRemarcacao" [(ngModel)]="horaRemarcacao" step="1800"
+                required /></label>
+            <div class="acoes-agendamento">
+              <button type="submit" [disabled]="alterandoAgendamento">Confirmar remarcação</button>
+              <button type="button" [disabled]="alterandoAgendamento"
+                (click)="remarcandoAgendamento = null">Desistir</button>
+            </div>
+          </form>
+          }
+        </article>
+        } @empty {
+        <p>Nenhum agendamento nesta data.</p>
+        }
+        <h4>Horários indisponíveis</h4>
+        @for (bloqueio of bloqueios; track bloqueio.id) {
+        <article class="evento bloqueio">
+          <strong>{{ bloqueio.dataHoraInicio.slice(0, 10) }} {{ bloqueio.dataHoraInicio.slice(11, 16) }} – {{
+            bloqueio.dataHoraFim.slice(0, 10) }} {{ bloqueio.dataHoraFim.slice(11, 16) }}</strong>
+          <p>{{ bloqueio.motivo || 'Horário bloqueado' }}</p>
+          <button type="button" [disabled]="salvandoBloqueio" (click)="removerBloqueio(bloqueio.id)">Remover
+            bloqueio</button>
+        </article>
+        } @empty {
+        <p>Nenhum horário bloqueado nesta data.</p>
+        }
+        <form (ngSubmit)="criarBloqueio()">
+          <h4>Bloquear horário ou folga</h4>
+          <label><span><input type="checkbox" name="diaInteiro" [(ngModel)]="diaInteiro" /> Dia inteiro</span></label>
+          @if (!diaInteiro) {
+          <label>Início <input type="time" name="inicioBloqueio" [(ngModel)]="inicioBloqueio" required /></label>
+          <label>Fim <input type="time" name="fimBloqueio" [(ngModel)]="fimBloqueio" required /></label>
+          }
+          <label>Motivo <input name="motivoBloqueio" maxlength="120" [(ngModel)]="motivoBloqueio"
+              placeholder="Ex.: folga ou almoço" /></label>
+          <button type="submit" [disabled]="salvandoBloqueio">Bloquear horário</button>
+        </form>
+        }
       </div>
     </div>
-    @if (secao === 'agenda') {
-    <section class="cartao agenda">
-      <h2>Agenda</h2>
+  </section>
+  }
+
+  @if (secao === 'pagina') {
+  <div class="identidade-barbearia">
+    @if (detalhe.imagens[0]) {
+    <img class="foto-perfil" [src]="detalhe.imagens[0]" [alt]="'Foto de perfil de ' + detalhe.nome" />
+    }
+    <h2>{{ detalhe.nome }}</h2>
+    <p>{{ detalhe.endereco }}</p>
+    <a [routerLink]="['/partner/anuncio', detalhe.id]">Visualizar meu anúncio</a>
+    @if (detalhe.adsStatus) {
+    <p>Seu anúncio está disponível para clientes.</p>
+    } @else {
+    <p>Seu anúncio ainda não está disponível.</p>
+    @if (!detalhe.enderecoValidado) {
+    <p>Confirme o CEP e o número do endereço em Página para revalidá-lo.</p>
+    @if (secao !== 'pagina') {
+    <a routerLink="/partner/painel/pagina">Confirmar endereço</a>
+    }
+    }
+    @if (!detalhe.imagens.length) { <p>Adicione uma foto em Página.</p> }
+    @if (!detalhe.barbeiros.length) { <p>Adicione um barbeiro.</p> }
+    @if (!detalhe.servicos.length) { <p>Adicione um serviço ou pacote ativo.</p> }
+    }
+  </div>
+  <section class="cartao">
+    <h2>Perfil da barbearia</h2>
+    <form (ngSubmit)="salvarPerfil()">
       <label>
-        Barbeiro
-        <select name="profissional" [(ngModel)]="profissionalId" (ngModelChange)="consultarAgenda()" [disabled]="salvandoBloqueio">
-          <option [ngValue]="null">Selecione um barbeiro</option>
-          @for (barbeiro of detalhe.barbeiros; track barbeiro.id) {
-            <option [ngValue]="barbeiro.id">{{ barbeiro.nome }}</option>
+        Nome
+        <input name="perfilNome" maxlength="80" [(ngModel)]="perfil.nome" required />
+      </label>
+      <label>
+        Nickname (&#64;)
+        <input name="perfilNickname" placeholder="@barbeariacentral" [(ngModel)]="perfil.nickname" required />
+      </label>
+      <label>
+        Descrição
+        <textarea name="descricao" rows="3" [(ngModel)]="perfil.descricao" required></textarea>
+      </label>
+      <p>Endereço atual: {{ perfil.endereco }}</p>
+      @if (detalhe.enderecoValidado === false) {
+      <p>Confirme o CEP e o número abaixo para que seu anúncio possa ficar disponível aos clientes.</p>
+      }
+      <button type="button" (click)="alterandoEndereco = !alterandoEndereco">
+        {{ alterandoEndereco ? 'Manter endereço atual' : 'Alterar endereço' }}
+      </button>
+      @if (alterandoEndereco) {
+      <ng-container [ngTemplateOutlet]="camposEndereco"></ng-container>
+      <p>A localização aproximada será atualizada pelo CEP.</p>
+      }
+      <label>
+        Abertura (HH:mm)
+        <input name="horaAbertura" placeholder="09:00" [(ngModel)]="perfil.horaAbertura" required />
+      </label>
+      <label>
+        Fechamento (HH:mm)
+        <input name="horaFechamento" placeholder="19:00" [(ngModel)]="perfil.horaFechamento" required />
+      </label>
+      <button type="submit">Salvar perfil</button>
+    </form>
+  </section>
+
+  <section class="cartao">
+    <h2>Fotos</h2>
+    <p>Adicione até 5 fotos PNG, JPG ou WebP de até 5 MB e escolha a foto de perfil.</p>
+    <ul class="lista-fotos">
+      @for (imagem of detalhe.fotos; track imagem.id) {
+      <li>
+        <img [src]="imagem.url" [alt]="'Foto de ' + detalhe.nome" />
+        @if (imagem.principal) {
+        <span>Foto de perfil</span>
+        } @else {
+        <button type="button" [disabled]="salvandoImagem" (click)="definirImagemPrincipal(imagem.id)">Definir como
+          perfil</button>
+        }
+        <button type="button" [disabled]="salvandoImagem" (click)="removerImagem(imagem.id)">Remover foto</button>
+      </li>
+      } @empty {
+      <li>Nenhuma foto cadastrada.</li>
+      }
+    </ul>
+    <form (ngSubmit)="adicionarImagem(arquivo)">
+      <label>
+        Arquivo da foto
+        <input #arquivo name="novaImagem" type="file" accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp"
+          (change)="selecionarImagem($event)" [disabled]="salvandoImagem || detalhe.fotos.length >= 5" required />
+      </label>
+      <button type="submit" [disabled]="salvandoImagem || detalhe.fotos.length >= 5">Adicionar foto</button>
+    </form>
+  </section>
+  }
+
+  @if (secao === 'barbeiros') {
+
+  <div class="resumo-painel" aria-label="Resumo da barbearia">
+    <div class="indicador">
+      <span>Barbeiros</span>
+      <strong>{{ detalhe.barbeiros.length }}</strong>
+      <small>Profissionais cadastrados</small>
+    </div>
+    <div class="indicador">
+      <span>Serviços e pacotes</span>
+      <strong>{{ detalhe.servicos.length }}</strong>
+      <small>Itens cadastrados</small>
+    </div>
+  </div>
+  <section class="cartao">
+    <h2>Barbeiros</h2>
+    <ul class="lista-barbeiros">
+      @for (barbeiro of detalhe.barbeiros; track barbeiro.id) {
+      <li>
+        @if (barbeiroEditandoId === barbeiro.id) {
+        <form (ngSubmit)="salvarBarbeiro()">
+          <label>Nome do barbeiro <input name="nomeEditado" maxlength="80" [(ngModel)]="nomeEditado" required /></label>
+          <button type="submit" [disabled]="salvandoProfissional">Salvar</button>
+          <button type="button" [disabled]="salvandoProfissional" (click)="barbeiroEditandoId = null">Cancelar</button>
+        </form>
+        } @else {
+        <span>{{ barbeiro.nome }}</span>
+        <button type="button" [disabled]="salvandoProfissional"
+          (click)="iniciarEdicao(barbeiro.id, barbeiro.nome)">Editar</button>
+        <button type="button" [disabled]="salvandoProfissional"
+          (click)="removerBarbeiro(barbeiro.id, barbeiro.nome)">Remover</button>
+        }
+      </li>
+      } @empty {
+      <li>Nenhum barbeiro cadastrado.</li>
+      }
+    </ul>
+    <form (ngSubmit)="adicionarBarbeiro()">
+      <label>
+        Nome do barbeiro
+        <input name="novoBarbeiro" [(ngModel)]="novoBarbeiro" required />
+      </label>
+      <button type="submit">Adicionar barbeiro</button>
+    </form>
+  </section>
+  }
+
+  @if (secao === 'servicos' || secao === 'pacotes') {
+  <section class="cartao">
+    <h2>{{ secao === 'pacotes' ? 'Pacotes' : 'Serviços' }}</h2>
+    <ul class="lista-barbeiros">
+      @for (servico of itensCatalogo; track servico.id) {
+      <li>
+        <span>{{ servico.nome }} · {{ servico.duracaoMinutos }} min · R$ {{ servico.preco.toFixed(2).replace('.', ',')
+          }}</span>
+        <button type="button" [disabled]="salvandoServico" (click)="editarServico(servico)">Editar</button>
+        <button type="button" [disabled]="salvandoServico" (click)="removerServico(servico)">Remover</button>
+      </li>
+      } @empty {
+      <li>Nenhum item cadastrado.</li>
+      }
+    </ul>
+    <form (ngSubmit)="adicionarServico()">
+      <h3>{{ servicoEditandoId === null ? 'Adicionar' : 'Editar' }} {{ secao === 'pacotes' ? 'pacote' : 'serviço' }}
+      </h3>
+      <label>
+        Nome
+        <input name="servicoNome" [(ngModel)]="novoServico.nome" required />
+      </label>
+      <label>
+        Duração (min)
+        <input name="servicoDuracao" type="number" min="10" max="480" [(ngModel)]="novoServico.duracaoMinutos"
+          required />
+      </label>
+      <label>
+        Preço (informativo)
+        <input name="servicoPreco" type="number" min="0.01" max="9999" step="0.01" [(ngModel)]="novoServico.preco"
+          required />
+      </label>
+      @if (novoServico.ehPacote) {
+      <label>
+        Serviços incluídos (Ctrl + clique para selecionar vários)
+        <select name="servicoItens" multiple [(ngModel)]="novoServico.servicoIds" required>
+          @for (servico of servicosDisponiveis; track servico.id) {
+          <option [ngValue]="servico.id">{{ servico.nome }}</option>
           }
         </select>
       </label>
-      <div class="agenda-conteudo">
-        <div class="calendario">
-          <div class="mes">
-            <button type="button" (click)="mudarMes(-1)" [disabled]="salvandoBloqueio" aria-label="Mês anterior">‹</button>
-            <strong>{{ mesAgenda }}</strong>
-            <button type="button" (click)="mudarMes(1)" [disabled]="salvandoBloqueio" aria-label="Próximo mês">›</button>
-          </div>
-          <div class="dias-semana" aria-hidden="true">
-            <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
-          </div>
-          <div class="dias">
-            @for (dia of diasCalendario; track $index) {
-              @if (dia) {
-                <button type="button" [class.selecionado]="dia === data" [attr.aria-label]="dia" [attr.aria-pressed]="dia === data" [disabled]="salvandoBloqueio" (click)="selecionarDia(dia)">{{ +dia.slice(8, 10) }}</button>
-              } @else {
-                <span></span>
-              }
-            }
-          </div>
-        </div>
-        <div class="eventos">
-          <h3>{{ data.slice(8, 10) }}/{{ data.slice(5, 7) }}/{{ data.slice(0, 4) }}</h3>
-          @if (profissionalId === null) {
-            <p>Selecione um barbeiro para visualizar a agenda.</p>
-          } @else if (carregandoAgenda) {
-            <p>Carregando agenda...</p>
-          } @else if (agendaFalhou) {
-            <p>Agenda indisponível. <button type="button" (click)="consultarAgenda()">Tentar novamente</button></p>
-          } @else {
-            <h4>Agendamentos</h4>
-            @for (agendamento of agendamentos; track agendamento.id) {
-              <article class="evento">
-                <strong>{{ agendamento.dataHoraInicio.slice(11, 16) }}–{{ agendamento.dataHoraFim.slice(11, 16) }} · {{ agendamento.clienteNome }}</strong>
-                <p>Barbeiro: {{ agendamento.profissionalNome }}</p>
-                <p>Serviços: {{ nomesServicos(agendamento) }}</p>
-                <p>Valor: R$ {{ agendamento.total.toFixed(2).replace('.', ',') }} · {{ agendamento.status }}</p>
-              </article>
-            } @empty {
-              <p>Nenhum agendamento nesta data.</p>
-            }
-            <h4>Horários indisponíveis</h4>
-            @for (bloqueio of bloqueios; track bloqueio.id) {
-              <article class="evento bloqueio">
-                <strong>{{ bloqueio.dataHoraInicio.slice(0, 10) }} {{ bloqueio.dataHoraInicio.slice(11, 16) }} – {{ bloqueio.dataHoraFim.slice(0, 10) }} {{ bloqueio.dataHoraFim.slice(11, 16) }}</strong>
-                <p>{{ bloqueio.motivo || 'Horário bloqueado' }}</p>
-                <button type="button" [disabled]="salvandoBloqueio" (click)="removerBloqueio(bloqueio.id)">Remover bloqueio</button>
-              </article>
-            } @empty {
-              <p>Nenhum horário bloqueado nesta data.</p>
-            }
-            <form (ngSubmit)="criarBloqueio()">
-              <h4>Bloquear horário ou folga</h4>
-              <label><span><input type="checkbox" name="diaInteiro" [(ngModel)]="diaInteiro" /> Dia inteiro</span></label>
-              @if (!diaInteiro) {
-                <label>Início <input type="time" name="inicioBloqueio" [(ngModel)]="inicioBloqueio" required /></label>
-                <label>Fim <input type="time" name="fimBloqueio" [(ngModel)]="fimBloqueio" required /></label>
-              }
-              <label>Motivo <input name="motivoBloqueio" maxlength="120" [(ngModel)]="motivoBloqueio" placeholder="Ex.: folga ou almoço" /></label>
-              <button type="submit" [disabled]="salvandoBloqueio">Bloquear horário</button>
-            </form>
-          }
-        </div>
-      </div>
-    </section>
-    }
+      }
+      <button type="submit" [disabled]="salvandoServico">{{ servicoEditandoId === null ? 'Adicionar' : 'Salvar'
+        }}</button>
+      @if (servicoEditandoId !== null) {
+      <button type="button" [disabled]="salvandoServico" (click)="cancelarEdicaoServico()">Cancelar edição</button>
+      }
+    </form>
+  </section>
+  }
 
-    @if (secao === 'pagina') {
-    <section class="cartao">
-      <h2>Perfil da barbearia</h2>
-      <form (ngSubmit)="salvarPerfil()">
-        <label>
-          Nome
-          <input name="perfilNome" maxlength="80" [(ngModel)]="perfil.nome" required />
-        </label>
-        <label>
-          Nickname (&#64;)
-          <input name="perfilNickname" placeholder="@barbeariacentral" [(ngModel)]="perfil.nickname" required />
-        </label>
-        <label>
-          Descrição
-          <textarea name="descricao" rows="3" [(ngModel)]="perfil.descricao" required></textarea>
-        </label>
-        <p>Endereço atual: {{ perfil.endereco }}</p>
-        @if (detalhe.enderecoValidado === false) {
-          <p>Confirme o CEP e o número abaixo para que seu anúncio possa ficar disponível aos clientes.</p>
-        }
-        <button type="button" (click)="alterandoEndereco = !alterandoEndereco">
-          {{ alterandoEndereco ? 'Manter endereço atual' : 'Alterar endereço' }}
-        </button>
-        @if (alterandoEndereco) {
-          <ng-container [ngTemplateOutlet]="camposEndereco"></ng-container>
-          <p>A localização aproximada será atualizada pelo CEP.</p>
-        }
-        <label>
-          Abertura (HH:mm)
-          <input name="horaAbertura" placeholder="09:00" [(ngModel)]="perfil.horaAbertura" required />
-        </label>
-        <label>
-          Fechamento (HH:mm)
-          <input name="horaFechamento" placeholder="19:00" [(ngModel)]="perfil.horaFechamento" required />
-        </label>
-        <button type="submit">Salvar perfil</button>
-      </form>
-    </section>
-
-    <section class="cartao">
-      <h2>Fotos</h2>
-      <p>Adicione até 5 fotos PNG, JPG ou WebP de até 5 MB e escolha a foto de perfil.</p>
-      <ul class="lista-fotos">
-        @for (imagem of detalhe.fotos; track imagem.id) {
-          <li>
-            <img [src]="imagem.url" [alt]="'Foto de ' + detalhe.nome" />
-            @if (imagem.principal) {
-              <span>Foto de perfil</span>
-            } @else {
-              <button type="button" [disabled]="salvandoImagem" (click)="definirImagemPrincipal(imagem.id)">Definir como perfil</button>
-            }
-            <button type="button" [disabled]="salvandoImagem" (click)="removerImagem(imagem.id)">Remover foto</button>
-          </li>
-        } @empty {
-          <li>Nenhuma foto cadastrada.</li>
-        }
-      </ul>
-      <form (ngSubmit)="adicionarImagem(arquivo)">
-        <label>
-          Arquivo da foto
-          <input #arquivo name="novaImagem" type="file" accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp" (change)="selecionarImagem($event)" [disabled]="salvandoImagem || detalhe.fotos.length >= 5" required />
-        </label>
-        <button type="submit" [disabled]="salvandoImagem || detalhe.fotos.length >= 5">Adicionar foto</button>
-      </form>
-    </section>
-    }
-
-    @if (secao === 'barbeiros') {
-    <section class="cartao">
-      <h2>Barbeiros</h2>
-      <ul class="lista-barbeiros">
-        @for (barbeiro of detalhe.barbeiros; track barbeiro.id) {
-          <li>
-            @if (barbeiroEditandoId === barbeiro.id) {
-              <form (ngSubmit)="salvarBarbeiro()">
-                <label>Nome do barbeiro <input name="nomeEditado" maxlength="80" [(ngModel)]="nomeEditado" required /></label>
-                <button type="submit" [disabled]="salvandoProfissional">Salvar</button>
-                <button type="button" [disabled]="salvandoProfissional" (click)="barbeiroEditandoId = null">Cancelar</button>
-              </form>
-            } @else {
-              <span>{{ barbeiro.nome }}</span>
-              <button type="button" [disabled]="salvandoProfissional" (click)="iniciarEdicao(barbeiro.id, barbeiro.nome)">Editar</button>
-              <button type="button" [disabled]="salvandoProfissional" (click)="removerBarbeiro(barbeiro.id, barbeiro.nome)">Remover</button>
-            }
-          </li>
-        } @empty {
-          <li>Nenhum barbeiro cadastrado.</li>
-        }
-      </ul>
-      <form (ngSubmit)="adicionarBarbeiro()">
-        <label>
-          Nome do barbeiro
-          <input name="novoBarbeiro" [(ngModel)]="novoBarbeiro" required />
-        </label>
-        <button type="submit">Adicionar barbeiro</button>
-      </form>
-    </section>
-    }
-
-    @if (secao === 'servicos' || secao === 'pacotes') {
-    <section class="cartao">
-      <h2>{{ secao === 'pacotes' ? 'Pacotes' : 'Serviços' }}</h2>
-      <ul class="lista-barbeiros">
-        @for (servico of itensCatalogo; track servico.id) {
-          <li>
-            <span>{{ servico.nome }} · {{ servico.duracaoMinutos }} min · R$ {{ servico.preco.toFixed(2).replace('.', ',') }}</span>
-            <button type="button" [disabled]="salvandoServico" (click)="editarServico(servico)">Editar</button>
-            <button type="button" [disabled]="salvandoServico" (click)="removerServico(servico)">Remover</button>
-          </li>
-        } @empty {
-          <li>Nenhum item cadastrado.</li>
-        }
-      </ul>
-      <form (ngSubmit)="adicionarServico()">
-        <h3>{{ servicoEditandoId === null ? 'Adicionar' : 'Editar' }} {{ secao === 'pacotes' ? 'pacote' : 'serviço' }}</h3>
-        <label>
-          Nome
-          <input name="servicoNome" [(ngModel)]="novoServico.nome" required />
-        </label>
-        <label>
-          Duração (min)
-          <input name="servicoDuracao" type="number" min="10" max="480" [(ngModel)]="novoServico.duracaoMinutos" required />
-        </label>
-        <label>
-          Preço (informativo)
-          <input name="servicoPreco" type="number" min="0.01" max="9999" step="0.01" [(ngModel)]="novoServico.preco" required />
-        </label>
-        @if (novoServico.ehPacote) {
-          <label>
-            Serviços incluídos (Ctrl + clique para selecionar vários)
-            <select name="servicoItens" multiple [(ngModel)]="novoServico.servicoIds" required>
-              @for (servico of servicosDisponiveis; track servico.id) {
-                <option [ngValue]="servico.id">{{ servico.nome }}</option>
-              }
-            </select>
-          </label>
-        }
-        <button type="submit" [disabled]="salvandoServico">{{ servicoEditandoId === null ? 'Adicionar' : 'Salvar' }}</button>
-        @if (servicoEditandoId !== null) {
-          <button type="button" [disabled]="salvandoServico" (click)="cancelarEdicaoServico()">Cancelar edição</button>
-        }
-      </form>
-    </section>
-    }
-
-    @if (secao === 'feedbacks') {
-      <section class="cartao">
-        <h2>Feedbacks</h2>
-        <p>Os feedbacks ainda não estão disponíveis.</p>
-      </section>
-    }
+  @if (secao === 'feedbacks') {
+  <section class="cartao">
+    <h2>Feedbacks</h2>
+    <p>Os feedbacks ainda não estão disponíveis.</p>
+  </section>
+  }
   }
 
   @if (carregando) {
-    <p>Carregando...</p>
+  <p>Carregando...</p>
   }
   @if (mensagem) {
-    <p [class.sucesso]="mensagemSucesso" [class.aviso]="!mensagemSucesso" role="status">{{ mensagem }}</p>
+  <p [class.sucesso]="mensagemSucesso" [class.aviso]="!mensagemSucesso" role="status">{{ mensagem }}</p>
   }
   <ng-template #camposEndereco>
     <label>
       CEP
-      <input name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" [(ngModel)]="endereco.cep" (ngModelChange)="consultarCep($event)" required />
+      <input name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" [(ngModel)]="endereco.cep"
+        (ngModelChange)="consultarCep($event)" required />
     </label>
     @if (consultandoCep) {
-      <p>Consultando CEP...</p>
+    <p>Consultando CEP...</p>
     }
     @if (mensagemCep) {
-      <p role="alert">{{ mensagemCep }}</p>
-      <button type="button" (click)="consultarCep(endereco.cep)">Consultar CEP novamente</button>
+    <p role="alert">{{ mensagemCep }}</p>
+    <button type="button" (click)="consultarCep(endereco.cep)">Consultar CEP novamente</button>
     }
     <label>Rua <input name="logradouro" [value]="endereco.logradouro" readonly /></label>
     <label>Bairro <input name="bairro" [value]="endereco.bairro" readonly /></label>

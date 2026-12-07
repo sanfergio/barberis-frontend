@@ -190,3 +190,14 @@ label {
 
 
 
+.agenda-conteudo .calendario .dias button.com-agendamento { background: #d4af37; color: #0f172a; }
+.agenda-conteudo .calendario .dias button.com-concluido { background: #15803d; color: #fff; }
+.agenda-conteudo .calendario .dias button.com-cancelamento { background: #b91c1c; color: #fff; }
+.agenda-conteudo .calendario .dias button.com-agendamento.com-concluido { background: linear-gradient(135deg, #d4af37 50%, #15803d 50%); color: #fff; text-shadow: 0 1px 3px #000; }
+.agenda-conteudo .calendario .dias button.com-agendamento.com-cancelamento { background: linear-gradient(135deg, #d4af37 50%, #b91c1c 50%); color: #fff; text-shadow: 0 1px 3px #000; }
+.agenda-conteudo .calendario .dias button.com-concluido.com-cancelamento { background: linear-gradient(135deg, #15803d 50%, #b91c1c 50%); }
+.agenda-conteudo .calendario .dias button.com-agendamento.com-concluido.com-cancelamento { background: linear-gradient(135deg, #d4af37 33.33%, #15803d 33.33% 66.66%, #b91c1c 66.66%); }
+app-dashboard .legenda-agenda { font-size: 0.75rem; }
+.agenda-conteudo .evento .status-agendamento { color: #8a5a00; }
+.agenda-conteudo .evento.concluido .status-agendamento { color: #15803d; }
+.agenda-conteudo .evento.cancelado .status-agendamento { color: #b91c1c; }

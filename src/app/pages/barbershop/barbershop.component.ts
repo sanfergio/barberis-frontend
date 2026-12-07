@@ -10,7 +10,7 @@ import { BackButtonComponent } from '../../components/back-button/back-button.co
 import { ModalComponent } from '../../components/modal/modal.component';
 import { AuthService } from '../../core/auth/auth.service';
 import { BarbershopApiService } from '../../core/api/barbershop-api.service';
-import { Avaliacao, BarbeariaDetalhe } from '../../core/models/models';
+import { Avaliacao, BarbeariaDetalhe, VERSAO_TERMOS_USO } from '../../core/models/models';
 
 @Component({
     selector: 'app-barbershop',
@@ -306,7 +306,7 @@ export class BarbershopComponent implements OnInit, OnDestroy {
     this.carregando = true;
     this.mensagem = '';
     const acao = this.modoCadastroCheckout
-      ? this.auth.cadastro('Cliente', { nome: this.nomeCheckout, email: this.emailCheckout, telefone: this.telefoneCheckout, codigo: this.codigoCheckout })
+      ? this.auth.cadastro('Cliente', { nome: this.nomeCheckout, email: this.emailCheckout, telefone: this.telefoneCheckout, codigo: this.codigoCheckout, versaoTermos: VERSAO_TERMOS_USO })
       : this.auth.login('Cliente', { email: this.emailCheckout, codigo: this.codigoCheckout });
 
     acao.subscribe({

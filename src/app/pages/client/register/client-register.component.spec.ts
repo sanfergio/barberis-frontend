@@ -26,6 +26,13 @@ describe('ClientRegisterComponent', () => {
     component.solicitarCodigo();
     http.expectOne('/api/auth/cliente/cadastro/codigo').flush(null);
     expect(component.etapa).toBe('codigo');
+    component.nome = 'Cliente';
+    component.telefone = '(11) 99999-0000';
+    component.codigo = '1234';
+    component.cadastrar();
+    const cadastro = http.expectOne('/api/auth/cliente/cadastro');
+    expect(cadastro.request.body.versaoTermos).toBe('1.0');
+    cadastro.flush({ token: 'token', nome: 'Cliente', papel: 'Cliente', telefone: component.telefone });
     http.verify();
   });
 });

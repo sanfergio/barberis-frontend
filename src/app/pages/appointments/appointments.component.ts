@@ -63,10 +63,10 @@ export class AppointmentsComponent implements OnInit, OnDestroy {
     this.carregando = true;
     this.api.cancelarAgendamento(agendamento.id, this.telefone()).subscribe({
       next: () => {
-        this.agendamentos = this.agendamentos.filter(a => a.id !== agendamento.id);
         if (this.remarcando?.id === agendamento.id) this.cancelarRemarcacao();
         this.carregando = false;
         this.informarSucesso('Agendamento cancelado.');
+        this.carregarAgendamentos();
       },
       error: () => this.falhar('Não foi possível cancelar o agendamento.')
     });

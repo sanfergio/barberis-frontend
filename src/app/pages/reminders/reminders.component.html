@@ -1,0 +1,83 @@
+<app-header></app-header>
+<main class="pagina lembretes">
+  <a [routerLink]="auth.sessao()?.papel === 'Barbeiro' ? '/partner/painel/agenda' : '/cliente/agendamentos'" class="voltar">← Voltar aos agendamentos</a>
+  <header class="titulo">
+    <span class="marca-titulo">BARBERIS • {{ auth.sessao()?.papel === 'Barbeiro' ? 'PAINEL' : 'CLIENTE' }}</span>
+    <h1>Notificações</h1>
+    <p>Acompanhe as atualizações dos agendamentos{{ auth.sessao()?.papel === 'Barbeiro' ? ' e os próximos lembretes' : '' }}.</p>
+  </header>
+
+  @if (!notificacoes.conectado()) {
+    <p class="observacao" role="status">Reconectando notificações em tempo real. <button type="button" (click)="notificacoes.carregar()">Atualizar agora</button></p>
+  }
+  @if (notificacoes.erro()) {
+    <div class="vazio" role="alert">
+      <p>{{ notificacoes.erro() }}</p>
+      <button type="button" (click)="notificacoes.carregar()">Tentar novamente</button>
+    </div>
+  }
+  <section class="eventos" aria-label="Atualizações dos agendamentos">
+    <h2>Atualizações</h2>
+    @if (!notificacoes.notificacoes().length && !notificacoes.erro()) {
+      <p class="observacao">Nenhuma notificação recebida ainda.</p>
+    }
+    <div class="lista">
+      @for (evento of notificacoes.notificacoes(); track evento.id) {
+        <article class="lembrete" [class.nao-lida]="!evento.lida">
+          <div class="topo">
+            <span class="icone" aria-hidden="true">✦</span>
+            <div><h2>{{ titulo(evento.tipo) }}</h2><p>{{ auth.sessao()?.papel === 'Barbeiro' ? evento.cliente + ' • ' : '' }}{{ evento.barbearia }}</p></div>
+            @if (!evento.lida) {
+              <button type="button" class="estado" (click)="notificacoes.marcarLida(evento.id)">Marcar como lida</button>
+            }
+          </div>
+          <dl>
+            <div><dt>Data e horário</dt><dd>{{ data(evento.dataHora) }}</dd></div>
+            @if (evento.dataHoraAnterior) {
+              <div><dt>Horário anterior</dt><dd>{{ data(evento.dataHoraAnterior) }}</dd></div>
+            }
+            <div><dt>Profissional</dt><dd>{{ evento.profissional }}</dd></div>
+            <div><dt>Serviços</dt><dd>{{ evento.servicos.join(', ') }}</dd></div>
+          </dl>
+        </article>
+      }
+    </div>
+  </section>
+
+  @if (auth.sessao()?.papel === 'Barbeiro') {
+  <h2>Próximos lembretes</h2>
+  @if (carregando) {
+    <p role="status">Carregando lembretes...</p>
+  } @else if (erro) {
+    <div class="vazio" role="alert">
+      <p>{{ erro }}</p>
+      <button type="button" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (!lembretes.length) {
+    <div class="vazio">
+      <h2>Tudo tranquilo por aqui</h2>
+      <p>Não há agendamentos confirmados nas próximas 24 horas.</p>
+    </div>
+  } @else {
+    <section class="lista" aria-label="Próximos lembretes">
+      @for (lembrete of lembretes; track lembrete.id) {
+        <article class="lembrete">
+          <div class="topo">
+            <span class="icone" aria-hidden="true">✦</span>
+            <div><h2>{{ lembrete.cliente }}</h2><p>{{ lembrete.barbearia }}</p></div>
+            <span class="estado" [class.enviado]="lembrete.emailEnviado">
+              {{ lembrete.emailEnviado ? 'E-mail enviado' : 'E-mail pendente' }}
+            </span>
+          </div>
+          <dl>
+            <div><dt>Data e horário</dt><dd>{{ data(lembrete.dataHoraInicio) }}</dd></div>
+            <div><dt>Profissional</dt><dd>{{ lembrete.profissional }}</dd></div>
+            <div><dt>Serviços</dt><dd>{{ lembrete.servicos.join(', ') }}</dd></div>
+          </dl>
+        </article>
+      }
+    </section>
+    <p class="observacao">O status indica o registro de envio, não a entrega na caixa de entrada.</p>
+  }
+  }
+</main>
