@@ -64,8 +64,13 @@ describe('Páginas do painel', () => {
       expect(conteudo).not.toContain(secao.ausente);
       expect(harness.routeNativeElement?.querySelector('nav[aria-label="Seções do painel"] a[aria-current="page"]')?.getAttribute('href')).toBe(secao.url);
       const indicadores = harness.routeNativeElement?.querySelectorAll('.indicador strong');
-      expect(indicadores?.[0].textContent?.trim()).toBe('1');
-      expect(indicadores?.[1].textContent?.trim()).toBe('0');
+      if (secao.url.endsWith('/barbeiros')) {
+        expect(indicadores?.length).toBe(2);
+        expect(indicadores?.[0]?.textContent?.trim()).toBe('1');
+        expect(indicadores?.[1]?.textContent?.trim()).toBe('0');
+      } else {
+        expect(indicadores?.length).toBe(0);
+      }
       expect(harness.routeNativeElement?.textContent).not.toContain('Faturamento');
     }
 
@@ -109,7 +114,7 @@ describe('Páginas do painel', () => {
 
   it('abre a prévia privada de anúncio ainda não publicado', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/partner/painel/agenda');
+    await harness.navigateByUrl('/partner/painel/pagina');
     http.expectOne('/api/barbearias/minhas').flush([{ id: 1, nome: 'Barbearia' }]);
     http.expectOne('/api/barbearias/minhas/1').flush({
       id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Centro',
@@ -117,6 +122,7 @@ describe('Páginas do painel', () => {
       imagens: [], fotos: [], barbeiros: [], servicos: []
     });
     harness.detectChanges();
+    expect(harness.routeNativeElement?.textContent).toContain('Seu anúncio ainda não está disponível');
     expect(harness.routeNativeElement?.querySelector('a[href="/partner/anuncio/1"]')?.textContent).toContain('Visualizar meu anúncio');
     await harness.navigateByUrl('/partner/anuncio/1');
     http.expectOne('/api/barbearias/minhas/1').flush({
