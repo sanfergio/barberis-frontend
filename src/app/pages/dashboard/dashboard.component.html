@@ -121,14 +121,15 @@
           } @else {
             <h4>Agendamentos</h4>
             @for (agendamento of agendamentos; track agendamento.id) {
-              <article class="evento">
+              <article class="evento" [class.cancelado]="agendamento.status === 'cancelado'" [class.remarcado]="agendamento.status === 'remarcado'">
                 <strong>
                   @if (visualizacaoAgenda === 'semana') { {{ dataCurta(agendamento.dataHoraInicio.slice(0, 10)) }} · }
                   {{ agendamento.dataHoraInicio.slice(11, 16) }}–{{ agendamento.dataHoraFim.slice(11, 16) }} · {{ agendamento.clienteNome }}
                 </strong>
                 <p>Barbeiro: {{ agendamento.profissionalNome }}</p>
                 <p>Serviços: {{ nomesServicos(agendamento) }}</p>
-                <p>Valor: R$ {{ agendamento.total.toFixed(2).replace('.', ',') }} · {{ agendamento.status }}</p>
+                <p>Valor: R$ {{ agendamento.total.toFixed(2).replace('.', ',') }}</p>
+                <p>Status: <strong class="status-agendamento">{{ agendamento.status }}</strong></p>
               </article>
             } @empty {
               <p>Nenhum agendamento nesta data.</p>

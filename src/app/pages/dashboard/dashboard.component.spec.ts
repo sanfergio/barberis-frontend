@@ -104,6 +104,35 @@ describe('Agenda do parceiro', () => {
     fixture.destroy();
   });
 
+  it('identifica os status dos agendamentos na agenda', () => {
+    const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/barbearias/minhas').flush([{ id: 1, nome: 'Barbearia' }]);
+    http.expectOne('/api/barbearias/minhas/1').flush({
+      id: 1, nome: 'Barbearia', nickname: 'barbearia', endereco: 'Centro',
+      descricao: '', horaAbertura: '09:00', horaFechamento: '19:00',
+      imagens: [], fotos: [], barbeiros: [{ id: 7, nome: 'Carlos' }], servicos: []
+    });
+    const agenda = fixture.componentInstance;
+    agenda.profissionalId = 7;
+    const base = { clienteNome: 'Ana', clienteTelefone: '', profissionalId: 7, profissionalNome: 'Carlos', servicos: [], total: 40, duracaoMinutos: 30, dataHoraInicio: '2027-01-05T09:00:00-03:00', dataHoraFim: '2027-01-05T09:30:00-03:00' };
+    agenda.agendamentos = [
+      { ...base, id: 1, status: 'confirmado' },
+      { ...base, id: 2, status: 'cancelado' },
+      { ...base, id: 3, status: 'remarcado' }
+    ];
+    fixture.detectChanges();
+
+    const eventos: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('article.evento');
+    expect(eventos.length).toBe(3);
+    expect(eventos[0].textContent).toContain('confirmado');
+    expect(eventos[1].textContent).toContain('cancelado');
+    expect(eventos[1].classList.contains('cancelado')).toBeTrue();
+    expect(eventos[2].textContent).toContain('remarcado');
+    expect(eventos[2].classList.contains('remarcado')).toBeTrue();
+    fixture.destroy();
+  });
+
   it('cria e remove bloqueios, atualizando a agenda', () => {
     component.inicioBloqueio = '12:00';
     component.fimBloqueio = '13:00';

@@ -203,6 +203,18 @@ textarea:focus-visible {
   margin: 0.35rem 0;
 }
 
+.evento.cancelado {
+  border-color: #b91c1c;
+}
+
+.evento.remarcado {
+  border-color: #1d4ed8;
+}
+
+.status-agendamento {
+  text-transform: capitalize;
+}
+
 .bloqueio {
   border-color: #b45309;
 }
