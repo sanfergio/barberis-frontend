@@ -1,3 +1,6 @@
 <div class="app-layout" [class.landing]="landing">
   <router-outlet />
+  @if (mostrarRodape) {
+    <app-footer />
+  }
 </div>
